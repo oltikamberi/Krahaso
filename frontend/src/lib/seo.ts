@@ -128,7 +128,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: ["Krahaso", "Krahaso Çmimin"],
+    alternateName: ["Krahaso", "Krahasoje", "Krahaso Çmimin"],
     url: SITE_URL,
     logo: absoluteUrl("/opengraph-image"),
     email: CONTACT_EMAIL,

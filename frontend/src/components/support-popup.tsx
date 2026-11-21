@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, HeartHandshake, X } from "lucide-react";
+import { SITE_NAME } from "@/lib/site";
 
 const STORAGE_KEY = "krahaso_support_popup_at";
 /** How long to wait after landing before the first auto-show. */
@@ -228,7 +229,7 @@ export function SupportPopup() {
                 className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider"
                 style={{ color: "var(--muted-foreground)" }}
               >
-                Mbështet Krahaso
+                Mbështet {SITE_NAME}
               </p>
 
               <h2 className="mb-3 text-xl font-extrabold tracking-tight leading-snug">

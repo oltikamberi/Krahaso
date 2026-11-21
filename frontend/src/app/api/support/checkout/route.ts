@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { SITE_NAME } from "@/lib/site";
 
 const MIN_EUR = 1;
 const MAX_EUR = 1500;
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
 
   // Current Whop API expects inline `variant` (not legacy `plan`).
   const variant: Record<string, unknown> = {
-    title: "Mbështet Krahaso",
+    title: `Mbështet ${SITE_NAME}`,
     billing_type: "one_time",
     initial_price: price,
     currency: "eur",
