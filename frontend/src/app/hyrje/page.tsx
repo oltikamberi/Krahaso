@@ -4,11 +4,21 @@ import { redirect } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { SellerLoginForm } from "@/components/seller-login-form";
 import { getSeller } from "@/lib/seller-api";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Hyrje për shitës — Krahaso Çmimin",
-  description: "Hyr në panelin e shitësit në Krahaso Çmimin.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.loginTitle,
+    description: dict.seo.loginDescription,
+    path: "/hyrje",
+    index: false,
+  });
+}
 
 export default async function LoginPage() {
   if (await getSeller()) {

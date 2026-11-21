@@ -16,12 +16,25 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
  */
 const FETCH_TIMEOUT_MS = 45_000;
 
+async function fetchApi(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (res.status !== 429) return res;
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  return fetch(url, init);
+}
+
 async function get<T>(path: string, revalidateSeconds = 60): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    next: { revalidate: revalidateSeconds },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  return readJson(res, path);
+  const url = `${API_URL}${path}`;
+  try {
+    const res = await fetchApi(url, {
+      next: { revalidate: revalidateSeconds },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    return readJson(res, path);
+  } catch (error) {
+    console.error(`[api] GET ${url} failed`, error);
+    throw error;
+  }
 }
 
 /**
@@ -30,11 +43,17 @@ async function get<T>(path: string, revalidateSeconds = 60): Promise<T> {
  * Listing pages keep the short revalidate in {@link get}.
  */
 async function getFresh<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  return readJson(res, path);
+  const url = `${API_URL}${path}`;
+  try {
+    const res = await fetchApi(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    return readJson(res, path);
+  } catch (error) {
+    console.error(`[api] GET ${url} failed`, error);
+    throw error;
+  }
 }
 
 async function readJson<T>(res: Response, path: string): Promise<T> {
@@ -52,14 +71,24 @@ export function getCatalogStats(): Promise<CatalogStats> {
   return get<CatalogStats>("/api/products/stats", 120);
 }
 
-export function getProducts(
-  filters: ProductFilters,
-): Promise<PageResponse<GroupedProduct>> {
+function productQuery(filters: ProductFilters): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value) params.set(key, value);
   }
-  return get<PageResponse<GroupedProduct>>(`/api/products?${params}`, 30);
+  return `/api/products?${params}`;
+}
+
+export function getProducts(
+  filters: ProductFilters,
+): Promise<PageResponse<GroupedProduct>> {
+  return get<PageResponse<GroupedProduct>>(productQuery(filters), 30);
+}
+
+export function getProductsFresh(
+  filters: ProductFilters,
+): Promise<PageResponse<GroupedProduct>> {
+  return getFresh<PageResponse<GroupedProduct>>(productQuery(filters));
 }
 
 export function searchProducts(query: string): Promise<GroupedProduct[]> {

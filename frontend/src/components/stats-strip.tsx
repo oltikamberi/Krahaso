@@ -1,17 +1,22 @@
+"use client";
+
 import { Eye, PiggyBank, Scale, Trophy, type LucideIcon } from "lucide-react";
+import { useLocale } from "@/components/locale-link";
+import { getDictionary } from "@/lib/i18n";
 
 /** The four-step promise, in the order the user reads the page. */
-const STEPS: { icon: LucideIcon; label: string }[] = [
-  { icon: Eye, label: "Shiko" },
-  { icon: Scale, label: "Krahaso" },
-  { icon: PiggyBank, label: "Kurse" },
-  { icon: Trophy, label: "Përfito" },
-];
+const STEP_ICONS: LucideIcon[] = [Eye, Scale, PiggyBank, Trophy];
 
 export function StatsStrip() {
+  const dict = getDictionary(useLocale());
+  const steps = dict.stats.steps.map((label, index) => ({
+    icon: STEP_ICONS[index],
+    label,
+  }));
+
   return (
     <section
-      aria-label="Si funksionon"
+      aria-label={dict.stats.aria}
       className="border-b"
       style={{ backgroundColor: "var(--card)", borderColor: "var(--border)" }}
     >
@@ -26,20 +31,20 @@ export function StatsStrip() {
             }}
           >
             <Trophy className="h-3 w-3" strokeWidth={2.5} />
-            Nr. 1 në Kosovë
+            {dict.stats.badge}
           </span>
           <span
             className="mt-2 block text-[1.35rem] font-extrabold leading-[1.15] tracking-tight sm:text-2xl md:text-[1.7rem]"
             style={{ color: "var(--heading)" }}
           >
-            Platforma{" "}
-            <span style={{ color: "var(--warm)" }}>numër 1</span>
-            {" "}për krahasimin e çmimeve në Kosovë
+            {dict.stats.headingBefore}{" "}
+            <span style={{ color: "var(--warm)" }}>{dict.stats.headingHighlight}</span>
+            {" "}{dict.stats.headingAfter}
           </span>
         </h2>
 
         <ol className="grid grid-cols-4 gap-1 sm:flex sm:shrink-0 sm:gap-2">
-          {STEPS.map(({ icon: Icon, label }, index) => (
+          {steps.map(({ icon: Icon, label }, index) => (
             <li
               key={label}
               className="flex items-center gap-2 sm:gap-2.5"
@@ -62,7 +67,7 @@ export function StatsStrip() {
                   {label}
                 </span>
               </div>
-              {index < STEPS.length - 1 && (
+              {index < steps.length - 1 && (
                 <span
                   aria-hidden
                   className="hidden text-xs sm:inline"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/locale-link";
 import { ImageOff, Heart } from "lucide-react";
 import { formatPrice } from "@/lib/api";
 import { upgradeImageUrl } from "@/lib/image-url";
@@ -13,6 +13,7 @@ const IMAGE_PRIORITY: Record<string, number> = {
   buton: 1,
   aztech: 2,
   foleja: 3,
+  startech24: 4,
   neptun: 9,
 };
 
@@ -63,7 +64,7 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
         />
       </button>
 
-      <Link
+      <LocaleLink
         href={detailId ? `/produkti/${detailId}` : "#"}
         className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-white @[280px]:aspect-auto @[280px]:h-44 sm:h-48"
       >
@@ -83,7 +84,7 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
             aria-hidden
           />
         )}
-      </Link>
+      </LocaleLink>
 
       <div className="px-2 pt-2 sm:px-3 sm:pt-3" style={{ borderTop: "1px solid var(--border)" }}>
         <div className="mb-1.5 flex flex-col gap-1.5 @[240px]:mb-2 @[240px]:flex-row @[240px]:items-center @[240px]:justify-between @[240px]:gap-2">
@@ -206,18 +207,18 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
           >
             {product.categorySlug}
           </p>
-          <Link href={detailId ? `/produkti/${detailId}` : "#"}>
+          <LocaleLink href={detailId ? `/produkti/${detailId}` : "#"}>
             <h3
               className="line-clamp-2 text-[13px] font-semibold leading-snug hover:underline sm:text-sm sm:leading-tight"
               style={{ color: "var(--foreground)" }}
             >
               {product.name}
             </h3>
-          </Link>
+          </LocaleLink>
         </div>
 
         {lowest && detailId && (
-          <Link
+          <LocaleLink
             href={`/produkti/${detailId}`}
             className="mt-auto flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-bold text-white transition-colors sm:min-h-0 sm:gap-2 sm:py-2.5 sm:text-xs"
             style={{ backgroundColor: "var(--cta)" }}
@@ -238,7 +239,7 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
                 {formatPrice(lowest.price, lowest.currency)}
               </span>
             </span>
-          </Link>
+          </LocaleLink>
         )}
       </div>
     </div>

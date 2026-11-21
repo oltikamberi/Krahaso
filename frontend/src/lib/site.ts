@@ -1,9 +1,17 @@
 /** Public operator details used by footer and legal pages. */
-export const SITE_NAME = "Krahaso Çmimin";
-export const SITE_URL = "https://krahaso-seven.vercel.app";
+export const SITE_NAME = "Krahasoje";
+
+function resolveSiteUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  return "https://krahasocmimin.com";
+}
+
+export const SITE_URL = resolveSiteUrl();
 export const CONTACT_EMAIL =
   process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "kontakt@krahaso.com";
 export const LEGAL_UPDATED = "3 nëntor 2026";
+export const LEGAL_UPDATED_EN = "3 November 2026";
 export const LEGAL_JURISDICTION = "Republika e Kosovës";
 
 export const FOOTER_COLUMNS = [

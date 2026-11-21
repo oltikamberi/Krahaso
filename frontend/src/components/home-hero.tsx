@@ -4,16 +4,20 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { DealSlider } from "@/components/deal-slider";
+import { useLocale } from "@/components/locale-link";
+import { getDictionary, withLocale } from "@/lib/i18n";
 import type { GroupedProduct } from "@/lib/types";
 
 export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const locale = useLocale();
+  const dict = getDictionary(locale);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (query.trim()) {
-      router.push(`/kerko?q=${encodeURIComponent(query.trim())}`);
+      router.push(withLocale(locale, `/kerko?q=${encodeURIComponent(query.trim())}`));
     }
   }
 
@@ -48,22 +52,23 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: "var(--savings)" }}
             />
-            Çmime të përditësuara sot
+            {dict.hero.badge}
           </span>
 
           <h1
             className="mb-3 max-w-xl text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:mb-4 sm:text-5xl md:text-[3.25rem]"
             style={{ color: "var(--heading)" }}
           >
-            Gjej çmimin{" "}
-            <span style={{ color: "var(--warm)" }}>më të mirë</span> sot
+            {dict.hero.titleBefore}{" "}
+            <span style={{ color: "var(--warm)" }}>{dict.hero.titleHighlight}</span>{" "}
+            {dict.hero.titleAfter}
           </h1>
 
           <p
             className="mb-6 max-w-lg text-[15px] leading-relaxed sm:mb-7 sm:text-base"
             style={{ color: "var(--muted-foreground)" }}
           >
-            Krahaso çmimet nga dyqanet kryesore në Kosovë dhe kurseni para çdo herë që blini.
+            {dict.hero.subtitle}
           </p>
 
           <form onSubmit={submit} className="relative max-w-xl">
@@ -80,12 +85,12 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
               />
               <input
                 type="text"
-                placeholder="Kërko iPhone, laptop, televizor…"
+                placeholder={dict.hero.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="min-w-0 flex-1 bg-transparent px-2 py-3.5 text-[15px] outline-none placeholder:text-slate-400 sm:px-4 sm:py-4"
                 style={{ color: "var(--foreground)" }}
-                aria-label="Kërko produkte"
+                aria-label={dict.hero.searchAria}
               />
               <button
                 type="submit"
@@ -101,7 +106,7 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
                   e.currentTarget.style.backgroundColor = "var(--action)";
                 }}
               >
-                Kërko
+                {dict.hero.search}
               </button>
             </div>
           </form>
@@ -110,7 +115,7 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
             className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px]"
             style={{ color: "var(--muted-foreground)" }}
           >
-            {["Falas, pa regjistrim", "Vetëm produkte në stok", "Dyqane të verifikuara"].map(
+            {dict.hero.bullets.map(
               (item) => (
                 <li key={item} className="flex items-center gap-1.5">
                   <svg

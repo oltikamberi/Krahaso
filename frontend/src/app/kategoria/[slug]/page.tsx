@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CategoryNavBar } from "@/components/category-nav-bar";
 import { FiltersForm } from "@/components/filters-form";
 import { MobileFilters } from "@/components/mobile-filters";
 import { ProductList } from "@/components/product-list";
-import { getCategories, getProducts } from "@/lib/api";
+import { JsonLd } from "@/components/json-ld";
+import { getCategories, getProductsFresh } from "@/lib/api";
+import { categorySeo, getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { productsPerPage } from "@/lib/product-grid";
+import { breadcrumbJsonLd, buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -19,8 +24,33 @@ interface PageProps {
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const filters = await searchParams;
+  const locale = await getLocale();
+  const seo = categorySeo(locale, slug);
+  const dict = getDictionary(locale);
+  const filtered = Boolean(
+    filters.minPrice ||
+      filters.maxPrice ||
+      filters.inStock ||
+      (filters.sort && filters.sort !== "best") ||
+      (filters.page && filters.page !== "0" && filters.page !== "1"),
+  );
+  return buildPageMetadata({
+    locale,
+    title: seo?.title ?? `${slug} | ${dict.seo.categoryFallbackTitle}`,
+    description: seo?.description ?? dict.seo.homeDescription,
+    path: `/kategoria/${slug}`,
+    index: !filtered,
+  });
+}
+
 export default async function CategoryPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  const seo = categorySeo(locale, slug);
   const filters = await searchParams;
   const pageSize = productsPerPage("category");
   const listFilters = {
@@ -33,7 +63,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   };
 
   let categories: Awaited<ReturnType<typeof getCategories>> = [];
-  let products: Awaited<ReturnType<typeof getProducts>> = {
+  let products: Awaited<ReturnType<typeof getProductsFresh>> = {
     items: [],
     page: 0,
     totalPages: 0,
@@ -43,7 +73,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   try {
     [categories, products] = await Promise.all([
       getCategories(),
-      getProducts({ ...listFilters, page: "0" }),
+      getProductsFresh({ ...listFilters, page: "0" }),
     ]);
   } catch {
     // Backend offline
@@ -53,13 +83,38 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 
   return (
     <div>
+      <JsonLd
+        data={breadcrumbJsonLd(locale, [
+          { name: dict.product.home, path: "/" },
+          { name: seo?.name ?? category?.name ?? slug, path: `/kategoria/${slug}` },
+        ])}
+      />
+      <JsonLd
+        data={collectionPageJsonLd(locale, {
+          name: seo?.name ?? category?.name ?? slug,
+          description: seo?.description ?? dict.seo.homeDescription,
+          path: `/kategoria/${slug}`,
+          items: products.items
+            .slice(0, 20)
+            .map((product) => ({
+              name: product.name,
+              path: `/produkti/${product.offers.find((offer) => offer.inStock)?.id ?? ""}`,
+            }))
+            .filter((item) => !item.path.endsWith("/")),
+        })}
+      />
       <CategoryNavBar className="md:hidden" />
       <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--foreground)" }}>
-              {category?.name ?? slug}
+              {seo?.name ?? category?.name ?? slug}
             </h1>
+            {seo?.intro ? (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+                {seo.intro}
+              </p>
+            ) : null}
           </div>
           <Suspense>
             <MobileFilters />
@@ -82,10 +137,10 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
             {products.items.length === 0 ? (
               <div className="py-24 text-center">
                 <p className="mb-1 text-lg font-semibold" style={{ color: "var(--foreground)" }}>
-                  Nuk u gjet asnjë produkt
+                  {dict.category.emptyTitle}
                 </p>
                 <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-                  Nuk u gjet asnjë produkt me këto filtra.
+                  {dict.category.emptyBody}
                 </p>
               </div>
             ) : (

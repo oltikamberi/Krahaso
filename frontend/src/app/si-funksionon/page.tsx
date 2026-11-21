@@ -1,45 +1,60 @@
 import type { Metadata } from "next";
 import { InfoPage, LegalSection } from "@/components/info-page";
 import { SITE_NAME } from "@/lib/site";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Si funksionon — ${SITE_NAME}`,
-  description: "Si krahasohen çmimet në Krahaso Çmimin dhe si të gjeni ofertën më të lirë.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.howTitle,
+    description: dict.seo.howDescription,
+    path: "/si-funksionon",
+  });
+}
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const locale = await getLocale();
+  const en = locale === "en";
+
   return (
     <InfoPage
-      title="Si funksionon"
-      intro="Krahaso Çmimin tregon të njëjtin produkt nga disa dyqane online në Kosovë, që të shihni ku kushton më lirë para se të blini."
+      title={en ? "How it works" : "Si funksionon"}
+      intro={
+        en
+          ? `${SITE_NAME} shows the same product from several online stores in Kosovo, so you can see where it costs less before you buy.`
+          : `${SITE_NAME} tregon të njëjtin produkt nga disa dyqane online në Kosovë, që të shihni ku kushton më lirë para se të blini.`
+      }
     >
-      <LegalSection title="1. Kërkoni ose shfletoni">
+      <LegalSection title={en ? "1. Search or browse" : "1. Kërkoni ose shfletoni"}>
         <p>
-          Shkruani emrin e produktit në kërkim, ose hapni një kategori (telefona,
-          laptopë, televizorë, gaming, pajisje shtëpiake). Lista tregon produktet
-          që janë në stok te më shumë se një dyqan.
+          {en
+            ? "Type the product name, or open a category (phones, laptops, TVs, gaming, home appliances). The list shows in-stock products compared across more than one store."
+            : "Shkruani emrin e produktit në kërkim, ose hapni një kategori (telefona, laptopë, televizorë, gaming, pajisje shtëpiake). Lista tregon produktet që janë në stok te më shumë se një dyqan."}
         </p>
       </LegalSection>
-      <LegalSection title="2. Krahasoni çmimet">
+      <LegalSection title={en ? "2. Compare prices" : "2. Krahasoni çmimet"}>
         <p>
-          Për çdo produkt shihni çmimin e çdo dyqani, kursimin ndaj çmimit më të
-          lartë, dhe ofertën më të lirë. Ne nuk shesim produktin — ju ridrejtojmë
-          te dyqani.
+          {en
+            ? "For each product you see every store’s price, the saving versus the highest price, and the cheapest offer. We do not sell the product — we send you to the store."
+            : "Për çdo produkt shihni çmimin e çdo dyqani, kursimin ndaj çmimit më të lartë, dhe ofertën më të lirë. Ne nuk shesim produktin — ju ridrejtojmë te dyqani."}
         </p>
       </LegalSection>
-      <LegalSection title="3. Hapni dyqanin">
+      <LegalSection title={en ? "3. Open the store" : "3. Hapni dyqanin"}>
         <p>
-          Kur shtypni «Shiko produktin» ose «Shko te dyqani», dilni nga Krahaso
-          Çmimin dhe hyni në faqen e shitësit. Blerja, pagesa, dorëzimi dhe
-          kthimi bëhen sipas kushteve të atij dyqani.
+          {en
+            ? `When you tap “View product” or “Go to store”, you leave ${SITE_NAME} and enter the seller’s site. Purchase, payment, delivery and returns follow that store’s terms.`
+            : `Kur shtypni «Shiko produktin» ose «Shko te dyqani», dilni nga ${SITE_NAME} dhe hyni në faqen e shitësit. Blerja, pagesa, dorëzimi dhe kthimi bëhen sipas kushteve të atij dyqani.`}
         </p>
       </LegalSection>
-      <LegalSection title="Çfarë tregojmë">
+      <LegalSection title={en ? "What we show" : "Çfarë tregojmë"}>
         <p>
-          Në katalogun publik shfaqen vetëm oferta në stok. Çmimet merren nga
-          dyqanet (përmes listave që na dërgojnë ose burimeve që përdorim për
-          krahasim) dhe mund të ndryshojnë pa njoftim. Verifikoni gjithmonë
-          çmimin përfundimtar te shitësi para pagesës.
+          {en
+            ? "The public catalog shows in-stock offers only. Prices come from stores (via feeds they send us or sources we use for comparison) and can change without notice. Always check the final price with the seller before paying."
+            : "Në katalogun publik shfaqen vetëm oferta në stok. Çmimet merren nga dyqanet (përmes listave që na dërgojnë ose burimeve që përdorim për krahasim) dhe mund të ndryshojnë pa njoftim. Verifikoni gjithmonë çmimin përfundimtar te shitësi para pagesës."}
         </p>
       </LegalSection>
     </InfoPage>

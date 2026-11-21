@@ -1,4 +1,4 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,24 +9,45 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LocaleLink } from "@/components/locale-link";
 import { compareProducts, formatPrice } from "@/lib/api";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.compareTitle,
+    description: dict.seo.compareDescription,
+    path: "/krahaso",
+    index: false,
+  });
+}
 
 interface PageProps {
   searchParams: Promise<{ ids?: string }>;
 }
 
 export default async function ComparePage({ searchParams }: PageProps) {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  const en = locale === "en";
   const { ids } = await searchParams;
   const idList = (ids ?? "").split(",").filter(Boolean).slice(0, 4);
 
   if (idList.length < 2) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <h1 className="text-2xl font-bold">Krahaso produkte</h1>
+        <h1 className="text-2xl font-bold">{dict.seo.compareTitle.split(" | ")[0]}</h1>
         <p className="text-muted-foreground">
-          Zgjidh të paktën 2 produkte për t&apos;i krahasuar.
+          {en ? "Choose at least 2 products to compare." : "Zgjidh të paktën 2 produkte për t'i krahasuar."}
         </p>
-        <Button render={<Link href="/" />}>Shfleto produktet</Button>
+        <Button render={<LocaleLink href="/" />}>
+          {en ? "Browse products" : "Shfleto produktet"}
+        </Button>
       </div>
     );
   }
@@ -55,12 +76,12 @@ export default async function ComparePage({ searchParams }: PageProps) {
               <TableHead className="w-40" />
               {products.map((product) => (
                 <TableHead key={product.id} className="min-w-44">
-                  <Link
+                  <LocaleLink
                     href={`/produkti/${product.id}`}
                     className="font-medium text-foreground hover:underline"
                   >
                     {product.name}
-                  </Link>
+                  </LocaleLink>
                   <p className="mt-1 text-xs font-normal text-muted-foreground">
                     {product.providerName}
                   </p>

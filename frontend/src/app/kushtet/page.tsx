@@ -7,17 +7,32 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/site";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Kushtet e përdorimit — ${SITE_NAME}`,
-  description: `Kushtet e përdorimit të platformës ${SITE_NAME}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.termsTitle,
+    description: dict.seo.termsDescription,
+    path: "/kushtet",
+  });
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const locale = await getLocale();
+  const en = locale === "en";
   return (
     <InfoPage
-      title="Kushtet e përdorimit"
-      intro={`Duke përdorur ${SITE_NAME} (${SITE_URL}), pranoni këto kushte. Nëse nuk pajtoheni, mos e përdorni faqen.`}
+      title={en ? "Terms of use" : "Kushtet e përdorimit"}
+      intro={
+        en
+          ? `By using ${SITE_NAME} (${SITE_URL}) you accept these terms. The legally binding text below is in Albanian, under the law of the Republic of Kosovo.`
+          : `Duke përdorur ${SITE_NAME} (${SITE_URL}), pranoni këto kushte. Nëse nuk pajtoheni, mos e përdorni faqen.`
+      }
     >
       <LegalSection title="1. Operator i shërbimit">
         <p>

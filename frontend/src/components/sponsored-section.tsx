@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/locale-link";
 import { ImageOff } from "lucide-react";
 import { formatPrice } from "@/lib/api";
 import { upgradeImageUrl } from "@/lib/image-url";
@@ -12,6 +12,7 @@ const IMAGE_PRIORITY: Record<string, number> = {
   buton: 1,
   aztech: 2,
   foleja: 3,
+  startech24: 4,
   neptun: 9,
 };
 
@@ -33,7 +34,7 @@ function SponsoredCard({ product }: { product: GroupedProduct }) {
   const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
 
   return (
-    <Link
+    <LocaleLink
       href={detailId ? `/produkti/${detailId}` : "#"}
       className="group flex w-[164px] shrink-0 snap-start flex-col overflow-hidden rounded-xl transition-shadow hover:shadow-md sm:w-auto sm:flex-1 sm:snap-none"
       style={{
@@ -94,7 +95,7 @@ function SponsoredCard({ product }: { product: GroupedProduct }) {
           Nga {product.offerCount} dyqane
         </p>
       </div>
-    </Link>
+    </LocaleLink>
   );
 }
 

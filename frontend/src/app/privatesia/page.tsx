@@ -7,17 +7,32 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/site";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Politika e privatësisë — ${SITE_NAME}`,
-  description: `Si i përpunon ${SITE_NAME} të dhënat personale, sipas ligjit të Kosovës.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.privacyTitle,
+    description: dict.seo.privacyDescription,
+    path: "/privatesia",
+  });
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const locale = await getLocale();
+  const en = locale === "en";
   return (
     <InfoPage
-      title="Politika e privatësisë"
-      intro={`${SITE_NAME} respekton të drejtën tuaj për privatësi. Kjo politikë shpjegon çfarë të dhënash mbledhim, pse, dhe çfarë të drejtash keni sipas Ligjit nr. 06/L-082 për Mbrojtjen e të Dhënave Personale të Republikës së Kosovës.`}
+      title={en ? "Privacy policy" : "Politika e privatësisë"}
+      intro={
+        en
+          ? `${SITE_NAME} respects your privacy. The legally binding text below is in Albanian, under Kosovo Law No. 06/L-082 on Personal Data Protection.`
+          : `${SITE_NAME} respekton të drejtën tuaj për privatësi. Kjo politikë shpjegon çfarë të dhënash mbledhim, pse, dhe çfarë të drejtash keni sipas Ligjit nr. 06/L-082 për Mbrojtjen e të Dhënave Personale të Republikës së Kosovës.`
+      }
     >
       <LegalSection title="1. Kush jemi">
         <p>

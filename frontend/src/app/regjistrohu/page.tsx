@@ -3,11 +3,21 @@ import { redirect } from "next/navigation";
 import { Store } from "lucide-react";
 import { SellerRegisterForm } from "@/components/seller-register-form";
 import { getSeller } from "@/lib/seller-api";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Regjistro biznesin tënd  — Krahaso Çmimin",
-  description: "Regjistro dyqanin tënd dhe listo produktet në Krahaso Çmimin.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.registerTitle,
+    description: dict.seo.registerDescription,
+    path: "/regjistrohu",
+    index: false,
+  });
+}
 
 export default async function RegisterPage() {
   if (await getSeller()) {

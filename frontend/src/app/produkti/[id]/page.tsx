@@ -1,20 +1,29 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ExternalLink, ImageOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { CategoryNavBar } from "@/components/category-nav-bar";
+import { LocaleLink } from "@/components/locale-link";
+import { JsonLd } from "@/components/json-ld";
 import { formatPrice, getProduct } from "@/lib/api";
+import { categorySeo, getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { upgradeImageUrl } from "@/lib/image-url";
 import { PriceComparisonStack } from "@/components/price-comparison-stack";
+import {
+  breadcrumbJsonLd,
+  buildPageMetadata,
+  productJsonLd,
+  productSeo,
+} from "@/lib/seo";
+import type { ProductDetail, ProductOffer } from "@/lib/types";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function ProductPage({ params }: PageProps) {
-  const { id } = await params;
-  const product = await getProduct(id);
-
-  const offers = (
+function stockOffers(product: ProductDetail): ProductOffer[] {
+  return (
     product.offers && product.offers.length > 0
       ? product.offers
       : product.inStock
@@ -31,30 +40,81 @@ export default async function ProductPage({ params }: PageProps) {
           ]
         : []
   )
-    .filter((o) => o.inStock)
+    .filter((offer) => offer.inStock)
     .sort((a, b) => a.price - b.price);
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const locale = await getLocale();
+  try {
+    const product = await getProduct(id);
+    const offers = stockOffers(product);
+    const { title, description } = productSeo(locale, product, offers);
+    return buildPageMetadata({
+      locale,
+      title,
+      description,
+      path: `/produkti/${id}`,
+      images: product.imageUrl ? [product.imageUrl] : undefined,
+    });
+  } catch {
+    const dict = getDictionary(locale);
+    return buildPageMetadata({
+      locale,
+      title: dict.seo.productFallbackTitle,
+      description: dict.seo.homeDescription,
+      path: `/produkti/${id}`,
+      index: false,
+    });
+  }
+}
+
+export default async function ProductPage({ params }: PageProps) {
+  const { id } = await params;
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  let product: ProductDetail;
+  try {
+    product = await getProduct(id);
+  } catch {
+    notFound();
+  }
+
+  const offers = stockOffers(product);
   const cheapest = offers[0];
   const savings =
     offers.length > 1 ? offers[offers.length - 1].price - cheapest.price : 0;
   const imageUrl = upgradeImageUrl(product.imageUrl, "detail");
 
+  const categoryName =
+    categorySeo(locale, product.categorySlug)?.name ?? product.categoryName;
+
   return (
     <div>
+      <JsonLd
+        data={breadcrumbJsonLd(locale, [
+          { name: dict.product.home, path: "/" },
+          { name: categoryName, path: `/kategoria/${product.categorySlug}` },
+          { name: product.name, path: `/produkti/${id}` },
+        ])}
+      />
+      <JsonLd data={productJsonLd(locale, product, offers, `/produkti/${id}`)} />
       <CategoryNavBar className="md:hidden" />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8">
-      <div className="font-mono text-sm" style={{ color: "var(--muted-foreground)" }}>
-        <Link href="/" className="hover:underline" style={{ color: "var(--brand-soft)" }}>
-          Kryefaqja
-        </Link>
+      <nav aria-label="Breadcrumb" className="font-mono text-sm" style={{ color: "var(--muted-foreground)" }}>
+        <LocaleLink href="/" className="hover:underline" style={{ color: "var(--brand-soft)" }}>
+          {dict.product.home}
+        </LocaleLink>
         {" / "}
-        <Link
+        <LocaleLink
           href={`/kategoria/${product.categorySlug}`}
           className="hover:underline"
           style={{ color: "var(--brand-soft)" }}
         >
-          {product.categoryName}
-        </Link>
-      </div>
+          {categoryName}
+        </LocaleLink>
+      </nav>
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <div
@@ -98,14 +158,24 @@ export default async function ProductPage({ params }: PageProps) {
           <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--heading)" }}>
             {product.name}
           </h1>
+          {cheapest ? (
+            <p className="text-sm leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+              {dict.product.summary(
+                product.name,
+                formatPrice(cheapest.price, product.currency),
+                cheapest.providerName,
+                offers.length,
+              )}
+            </p>
+          ) : null}
 
           {cheapest ? (
             <div className="flex flex-wrap items-end gap-3">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
                   {offers.length > 1
-                    ? `Nga ${offers.length} dyqane · më i liri`
-                    : `1 dyqan`}
+                    ? dict.product.fromStores(offers.length)
+                    : dict.product.oneStore}
                 </p>
                 <span
                   className="font-mono text-3xl font-black tracking-tight"
@@ -119,7 +189,7 @@ export default async function ProductPage({ params }: PageProps) {
                   className="mb-1 inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 text-sm font-bold"
                   style={{ backgroundColor: "var(--savings-bg)", color: "var(--savings)" }}
                 >
-                  Kurseni deri
+                  {dict.product.saveUpTo}
                   <span className="font-mono text-base tabular-nums">
                     {formatPrice(savings, product.currency)}
                   </span>
@@ -133,7 +203,7 @@ export default async function ProductPage({ params }: PageProps) {
                     border: "1px solid var(--cheapest-border)",
                   }}
                 >
-                  Diferencë shumë e vogël
+                  {dict.product.tinyDiff}
                   <span className="font-mono tabular-nums">
                     {formatPrice(savings, product.currency)}
                   </span>
@@ -147,19 +217,19 @@ export default async function ProductPage({ params }: PageProps) {
                     border: "1px solid var(--cheapest-border)",
                   }}
                 >
-                  Çmime të njejta
+                  {dict.product.samePrice}
                 </span>
               ) : null}
               <span
                 className="mb-1.5 rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
                 style={{ backgroundColor: "var(--savings)" }}
               >
-                Në stok
+                {dict.product.inStock}
               </span>
             </div>
           ) : (
             <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-              Ky produkt nuk është aktualisht në stok te asnjë dyqan.
+              {dict.product.outOfStock}
             </p>
           )}
 
@@ -174,7 +244,7 @@ export default async function ProductPage({ params }: PageProps) {
                 color: "var(--action-foreground)",
               }}
             >
-              Shko te {cheapest.providerName}
+              {dict.product.goTo(cheapest.providerName)}
               <ExternalLink className="h-4 w-4" />
             </a>
           )}
@@ -187,11 +257,11 @@ export default async function ProductPage({ params }: PageProps) {
 
           <div>
             <h2 className="mb-3 text-sm font-bold uppercase tracking-wider" style={{ color: "var(--foreground)" }}>
-              Specifikat
+              {dict.product.specs}
             </h2>
             {Object.keys(product.specs).length === 0 ? (
               <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-                Specifikat do të shtohen së shpejti.
+                {dict.product.specsSoon}
               </p>
             ) : (
               <dl className="grid grid-cols-1 gap-y-2 text-sm sm:grid-cols-2">

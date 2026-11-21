@@ -170,6 +170,7 @@ public class ProductService {
             case "75mall" -> 2;
             case "aztech" -> 3;
             case "foleja" -> 4;
+            case "startech24" -> 4;
             case "neptun" -> 9;
             default -> 5;
         };

@@ -3,7 +3,9 @@
 import FramerCarousel, {
   type FramerCarouselItem,
 } from "@/components/ui/framer-normal-carousel";
+import { useLocale } from "@/components/locale-link";
 import { formatPrice } from "@/lib/api";
+import { withLocale } from "@/lib/i18n";
 import { upgradeImageUrl } from "@/lib/image-url";
 import type { GroupedProduct } from "@/lib/types";
 
@@ -12,6 +14,7 @@ const IMAGE_PRIORITY: Record<string, number> = {
   buton: 1,
   aztech: 2,
   foleja: 3,
+  startech24: 4,
   neptun: 9,
 };
 
@@ -36,7 +39,7 @@ function pickImageUrl(product: GroupedProduct): string | null {
   return fromOffers[0]?.imageUrl ?? product.imageUrl ?? null;
 }
 
-function toSlides(deals: GroupedProduct[]): FramerCarouselItem[] {
+function toSlides(deals: GroupedProduct[], locale: "sq" | "en"): FramerCarouselItem[] {
   return deals.flatMap((product) => {
     const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
     const lowest = stockOffers(product)[0];
@@ -48,16 +51,17 @@ function toSlides(deals: GroupedProduct[]): FramerCarouselItem[] {
         id: product.matchKey,
         url: imageUrl,
         title: product.name,
-        href: `/produkti/${lowest.id}`,
+        href: withLocale(locale, `/produkti/${lowest.id}`),
         subtitle: formatPrice(product.lowestPrice, product.currency),
-        badge: `Kurseni ${formatPrice(savings, product.currency)}`,
+        badge: `${locale === "en" ? "Save" : "Kurseni"} ${formatPrice(savings, product.currency)}`,
       },
     ];
   });
 }
 
 export function DealSlider({ deals }: { deals: GroupedProduct[] }) {
-  const slides = toSlides(deals);
+  const locale = useLocale();
+  const slides = toSlides(deals, locale);
   if (slides.length === 0) return null;
 
   return (

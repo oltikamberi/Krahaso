@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { TrendingUp } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
-import { FOOTER_COLUMNS } from "@/lib/site";
+import { LocaleLink, useLocale } from "@/components/locale-link";
+import { getDictionary } from "@/lib/i18n";
+import { SITE_NAME } from "@/lib/site";
 
 export function SiteFooter() {
   const { theme } = useTheme();
+  const dict = getDictionary(useLocale());
 
   return (
     <footer
@@ -22,16 +24,13 @@ export function SiteFooter() {
             >
               <TrendingUp className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
             </div>
-            <span className="font-extrabold text-white">Krahaso</span>
-            <span className="font-extrabold" style={{ color: "var(--deal)" }}>
-              {" "}Çmimin
-            </span>
+            <span className="font-extrabold text-white">{SITE_NAME}</span>
           </div>
           <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
-            Platforma nr. 1 e krahasimit të çmimeve në Kosovë. Kurseni para çdo ditë.
+            {dict.footer.blurb}
           </p>
         </div>
-        {FOOTER_COLUMNS.map((col) => (
+        {dict.footer.columns.map((col) => (
           <div key={col.title}>
             <h4 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-white">
               {col.title}
@@ -39,13 +38,13 @@ export function SiteFooter() {
             <ul className="space-y-2">
               {col.links.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <LocaleLink
                     href={link.href}
                     className="text-xs transition-colors hover:text-white"
                     style={{ color: "rgba(255,255,255,0.55)" }}
                   >
                     {link.label}
-                  </Link>
+                  </LocaleLink>
                 </li>
               ))}
             </ul>
@@ -57,10 +56,10 @@ export function SiteFooter() {
         style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
       >
         <span className="font-mono text-[11px]" style={{ color: "rgba(255,255,255,0.4)" }}>
-          © 2026 Krahaso Çmimin. Të gjitha të drejtat e rezervuara.
+          {dict.footer.copyright}
         </span>
         <span className="font-mono text-[11px]" style={{ color: "rgba(255,255,255,0.4)" }}>
-          🇽🇰 Bërë me krenari në Kosovë
+          🇽🇰 {dict.footer.madeIn}
         </span>
       </div>
     </footer>

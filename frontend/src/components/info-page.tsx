@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { LEGAL_UPDATED, SITE_NAME } from "@/lib/site";
+import { LEGAL_UPDATED, LEGAL_UPDATED_EN, SITE_NAME } from "@/lib/site";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
-export function InfoPage({
+export async function InfoPage({
   title,
   intro,
   children,
@@ -10,6 +12,8 @@ export function InfoPage({
   intro?: string;
   children: ReactNode;
 }) {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
       <p
@@ -36,7 +40,7 @@ export function InfoPage({
         className="mt-3 font-mono text-[11px]"
         style={{ color: "var(--muted-foreground)" }}
       >
-        Përditësuar më {LEGAL_UPDATED}
+        {dict.updatedOn} {locale === "en" ? LEGAL_UPDATED_EN : LEGAL_UPDATED}
       </p>
       <div
         className="prose-legal mt-8 space-y-6 text-[15px] leading-relaxed"

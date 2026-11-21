@@ -12,6 +12,8 @@
     "scrape:aztech": "tsx src/run-aztech.ts",
     "scrape:buton": "tsx src/run-buton.ts",
     "scrape:75mall": "tsx src/run-75mall.ts",
+    "scrape:foleja": "tsx src/run-foleja.ts",
+    "scrape:startech24": "tsx src/run-startech24.ts",
     "start": "tsx src/index.ts"
   },
   "dependencies": {

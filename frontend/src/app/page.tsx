@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { CategoryNavBar } from "@/components/category-nav-bar";
 import { HomeHero } from "@/components/home-hero";
 import { ProductList } from "@/components/product-list";
 import { StatsStrip } from "@/components/stats-strip";
-import { getProducts } from "@/lib/api";
+import { JsonLd } from "@/components/json-ld";
+import { getProductsFresh } from "@/lib/api";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import { productsPerPage } from "@/lib/product-grid";
+import { buildPageMetadata, itemListJsonLd } from "@/lib/seo";
 import type { PageResponse, GroupedProduct } from "@/lib/types";
 
 const EMPTY_PAGE: PageResponse<GroupedProduct> = {
@@ -45,14 +50,27 @@ function pickHeroDeals(items: GroupedProduct[], limit = 8): GroupedProduct[] {
 /** Always pull the live catalog — a frozen ISR snapshot hid products after the first deploy. */
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.homeTitle,
+    description: dict.seo.homeDescription,
+    path: "/",
+  });
+}
+
 export default async function HomePage() {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
   let products = EMPTY_PAGE;
   let deals: GroupedProduct[] = [];
   const pageSize = productsPerPage("home");
   const listFilters = { sort: "best", size: String(pageSize) };
 
   try {
-    products = await getProducts({ page: "0", ...listFilters });
+    products = await getProductsFresh({ page: "0", ...listFilters });
     deals = pickHeroDeals(products.items);
   } catch {
     /* API offline */
@@ -60,6 +78,15 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd
+        data={itemListJsonLd(
+          locale,
+          deals.map((deal) => ({
+            name: deal.name,
+            path: `/produkti/${deal.offers.find((offer) => offer.inStock)?.id ?? ""}`,
+          })).filter((item) => !item.path.endsWith("/")),
+        )}
+      />
       <HomeHero deals={deals} />
       {/* Phone: categories sit just above the stats/info strip */}
       <CategoryNavBar className="md:hidden" />
@@ -73,10 +100,10 @@ export default async function HomePage() {
                 className="text-lg font-bold tracking-tight sm:text-xl"
                 style={{ color: "var(--heading)" }}
               >
-                Krahaso produktet
+                {dict.home.listTitle}
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm" style={{ color: "var(--muted-foreground)" }}>
-                Çmimet më të mira nga dyqanet në Kosovë, renditur sipas kursimit.
+                {dict.home.listSubtitle}
               </p>
             </div>
             <ProductList initial={products} filters={listFilters} variant="home" />
@@ -84,10 +111,10 @@ export default async function HomePage() {
         ) : (
           <div className="py-24 text-center">
             <p className="mb-1 text-lg font-semibold" style={{ color: "var(--foreground)" }}>
-              Nuk u gjet asnjë produkt
+              {dict.home.emptyTitle}
             </p>
             <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-              Nis backend-in ose provo përsëri më vonë.
+              {dict.home.emptyBody}
             </p>
           </div>
         )}

@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BadgeCheck, Clock } from "lucide-react";
 import { SellerNav } from "@/components/seller-nav";
 import { SellerLogoutButton } from "@/components/seller-logout-button";
 import { getSeller } from "@/lib/seller-api";
+
+export const metadata: Metadata = {
+  title: "Paneli i shitësit",
+  robots: { index: false, follow: false },
+};
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const seller = await getSeller();

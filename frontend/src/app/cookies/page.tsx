@@ -2,17 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, LegalSection } from "@/components/info-page";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Cookies — ${SITE_NAME}`,
-  description: `Si i përdor ${SITE_NAME} cookies dhe ruajtjen lokale.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  return buildPageMetadata({
+    locale,
+    title: dict.seo.cookiesTitle,
+    description: dict.seo.cookiesDescription,
+    path: "/cookies",
+  });
+}
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+  const locale = await getLocale();
+  const en = locale === "en";
   return (
     <InfoPage
-      title="Politika e cookies"
-      intro="Kjo faqe shpjegon cookies dhe ruajtjen lokale që përdor Krahaso Çmimin, në përputhje me Ligjin nr. 06/L-082 për Mbrojtjen e të Dhënave Personale dhe me praktikat e njoftimit për cookies në Kosovë."
+      title={en ? "Cookie policy" : "Politika e cookies"}
+      intro={
+        en
+          ? `This page explains cookies and local storage used by ${SITE_NAME}, in line with Kosovo Law No. 06/L-082 on Personal Data Protection. The detailed sections below are in Albanian, the language of Kosovo law.`
+          : `Kjo faqe shpjegon cookies dhe ruajtjen lokale që përdor ${SITE_NAME}, në përputhje me Ligjin nr. 06/L-082 për Mbrojtjen e të Dhënave Personale dhe me praktikat e njoftimit për cookies në Kosovë.`
+      }
     >
       <LegalSection title="1. Çfarë janë cookies">
         <p>

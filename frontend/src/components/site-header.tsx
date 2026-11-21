@@ -1,13 +1,18 @@
 "use client";
 
-import Link from "next/link";
+import { Suspense } from "react";
 import { TrendingUp, Moon, Sun, Zap, Shield, Truck, HeartHandshake } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { SUPPORT_POPUP_EVENT } from "@/components/support-popup";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { LocaleLink, useLocale } from "@/components/locale-link";
+import { getDictionary } from "@/lib/i18n";
+import { SITE_NAME } from "@/lib/site";
 
 export function SiteHeader() {
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
+  const dict = getDictionary(useLocale());
 
   return (
     <>
@@ -24,19 +29,22 @@ export function SiteHeader() {
           >
             <span className="flex min-w-0 items-center gap-1.5 truncate">
               <Zap className="h-3 w-3 shrink-0" style={{ color: "var(--deal)" }} />
-              Çmime të përditësuara çdo ditë
+              {dict.header.pricesUpdated}
             </span>
             <span className="hidden items-center gap-1.5 sm:flex">
               <Shield className="h-3 w-3" style={{ color: "var(--deal)" }} />
-              Dyqane të verifikuara
+              {dict.header.verifiedStores}
             </span>
             <span className="hidden items-center gap-1.5 md:flex">
               <Truck className="h-3 w-3" style={{ color: "var(--deal)" }} />
-              Dorëzim në Kosovë
+              {dict.header.delivery}
             </span>
           </div>
-          <div className="shrink-0 font-mono text-[10px] text-white/60 sm:text-[11px]">
-            🇽🇰 €EUR
+          <div className="flex shrink-0 items-center gap-3 font-mono text-[10px] text-white/60 sm:text-[11px]">
+            <Suspense fallback={null}>
+              <LanguageSwitcher compact />
+            </Suspense>
+            <span>🇽🇰 €EUR</span>
           </div>
         </div>
       </div>
@@ -49,7 +57,7 @@ export function SiteHeader() {
         }}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <LocaleLink href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
               style={{ backgroundColor: "var(--action)" }}
@@ -57,9 +65,8 @@ export function SiteHeader() {
               <TrendingUp className="h-4 w-4" strokeWidth={2.5} style={{ color: "#4ade80" }} />
             </div>
             <div className="relative whitespace-nowrap pb-1">
-              <span className="text-[15px] font-extrabold tracking-tight text-white sm:text-base">Krahaso</span>
               <span className="text-[15px] font-extrabold tracking-tight text-white sm:text-base">
-                {" "}Çmimin
+                {SITE_NAME}
               </span>
               <span
                 aria-hidden
@@ -77,14 +84,14 @@ export function SiteHeader() {
             >
               Beta
             </span>
-          </Link>
+          </LocaleLink>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(SUPPORT_POPUP_EVENT))}
-              aria-label="Përkrah Krahaso — ndihmo që platforma të mbetet falas"
-              title="Përkrah Krahaso"
+              aria-label={dict.header.supportAria}
+              title={dict.header.supportTitle}
               className="group flex h-8 items-center gap-1 rounded-full pl-1 pr-2 text-[11px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:gap-1.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
               style={{
                 background:
@@ -100,13 +107,13 @@ export function SiteHeader() {
                 <HeartHandshake className="krahaso-heart-beat h-3 w-3 text-white sm:h-3.5 sm:w-3.5" />
               </span>
               <span className="leading-none">
-                Përkrah
-                <span className="hidden sm:inline"> Krahaso</span>
+                {dict.header.support}
+                <span className="hidden sm:inline"> {SITE_NAME}</span>
               </span>
             </button>
             <button
               onClick={toggle}
-              aria-label={isDark ? "Tema e çelët" : "Tema e errët"}
+              aria-label={isDark ? dict.header.lightTheme : dict.header.darkTheme}
               className="flex h-8 w-8 items-center justify-center rounded-full transition-colors sm:h-9 sm:w-9"
               style={{
                 backgroundColor: "rgba(255,255,255,0.08)",
@@ -125,13 +132,13 @@ export function SiteHeader() {
                 <Moon className="h-4 w-4 text-white" />
               )}
             </button>
-            <Link
+            <LocaleLink
               href="/hyrje"
               className="hidden text-sm font-medium text-white/75 transition-colors hover:text-white sm:block"
             >
-              Kyçu
-            </Link>
-            <Link
+              {dict.header.login}
+            </LocaleLink>
+            <LocaleLink
               href="/regjistrohu"
               className="rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm"
               style={{
@@ -145,8 +152,8 @@ export function SiteHeader() {
                 e.currentTarget.style.backgroundColor = "var(--action)";
               }}
             >
-              Regjistrohu
-            </Link>
+              {dict.header.register}
+            </LocaleLink>
           </div>
         </div>
       </header>

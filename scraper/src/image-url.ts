@@ -23,5 +23,9 @@ export function upgradeScrapedImageUrl(url: string | null | undefined): string |
       .replace("/cache/medium/", "/cache/large/");
   }
 
+  if (/images\.foleja\.com/i.test(out)) {
+    out = out.replace(/_400x400/g, "_800x800");
+  }
+
   return out;
 }

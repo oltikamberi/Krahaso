@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { CategoryIcon } from "@/components/category-icon";
+import { LocaleLink, useLocale } from "@/components/locale-link";
+import { categorySeo, stripLocalePrefix } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 
 /**
@@ -17,16 +18,18 @@ import type { Category } from "@/lib/types";
  * Desktop (md+): the original dark tab bar with an underline indicator.
  */
 export function CategoryNav({ categories }: { categories: Category[] }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const { theme } = useTheme();
-  const allActive = pathname === "/" || pathname.startsWith("/kerko");
+  const locale = useLocale();
+  const path = stripLocalePrefix(pathname);
+  const allActive = path === "/" || path.startsWith("/kerko");
   const isDark = theme === "dark";
 
   return (
     <>
       {/* ── Phone: pill chips ─────────────────────────────────────────── */}
       <nav
-        aria-label="Kategoritë"
+        aria-label={locale === "en" ? "Categories" : "Kategoritë"}
         className="md:hidden"
         style={{
           backgroundColor: "var(--background)",
@@ -43,15 +46,15 @@ export function CategoryNav({ categories }: { categories: Category[] }) {
               "linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%)",
           }}
         >
-          <Chip href="/" active={allActive} label="Të gjitha">
+          <Chip href="/" active={allActive} label={locale === "en" ? "All" : "Të gjitha"}>
             <LayoutGrid className="h-4 w-4" strokeWidth={2} />
           </Chip>
           {categories.map((cat) => (
             <Chip
               key={cat.id}
               href={`/kategoria/${cat.slug}`}
-              active={pathname === `/kategoria/${cat.slug}`}
-              label={cat.name}
+              active={path === `/kategoria/${cat.slug}`}
+              label={categorySeo(locale, cat.slug)?.name ?? cat.name}
             >
               <CategoryIcon icon={cat.icon} className="h-4 w-4" strokeWidth={2} />
             </Chip>
@@ -70,15 +73,15 @@ export function CategoryNav({ categories }: { categories: Category[] }) {
         }}
       >
         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4">
-          <Tab href="/" active={allActive} label="Të gjitha">
+          <Tab href="/" active={allActive} label={locale === "en" ? "All" : "Të gjitha"}>
             <LayoutGrid className="h-5 w-5" strokeWidth={1.5} />
           </Tab>
           {categories.map((cat) => (
             <Tab
               key={cat.id}
               href={`/kategoria/${cat.slug}`}
-              active={pathname === `/kategoria/${cat.slug}`}
-              label={cat.name}
+              active={path === `/kategoria/${cat.slug}`}
+              label={categorySeo(locale, cat.slug)?.name ?? cat.name}
             >
               <CategoryIcon icon={cat.icon} className="h-5 w-5" strokeWidth={1.5} />
             </Tab>
@@ -101,7 +104,7 @@ function Chip({
   children: React.ReactNode;
 }) {
   return (
-    <Link
+    <LocaleLink
       href={href}
       aria-current={active ? "page" : undefined}
       className="flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors active:scale-[0.98]"
@@ -113,7 +116,7 @@ function Chip({
     >
       {children}
       {label}
-    </Link>
+    </LocaleLink>
   );
 }
 
@@ -129,7 +132,7 @@ function Tab({
   children: React.ReactNode;
 }) {
   return (
-    <Link
+    <LocaleLink
       href={href}
       aria-current={active ? "page" : undefined}
       className="group relative flex shrink-0 items-center gap-2 px-4 py-3 text-[13px] transition-colors"
@@ -152,6 +155,6 @@ function Tab({
           style={{ backgroundColor: "var(--action)" }}
         />
       )}
-    </Link>
+    </LocaleLink>
   );
 }

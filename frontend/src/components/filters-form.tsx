@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { localeFromPathname, getDictionary } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -16,8 +17,9 @@ import {
 
 export function FiltersForm() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
+  const dict = getDictionary(localeFromPathname(pathname)).filters;
 
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") ?? "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
@@ -37,12 +39,12 @@ export function FiltersForm() {
   return (
     <form onSubmit={apply} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label>Çmimi (€)</Label>
+        <Label>{dict.price}</Label>
         <div className="flex items-center gap-2">
           <Input
             type="number"
             min="0"
-            placeholder="Nga"
+            placeholder={dict.from}
             value={minPrice}
             onChange={(event) => setMinPrice(event.target.value)}
           />
@@ -50,7 +52,7 @@ export function FiltersForm() {
           <Input
             type="number"
             min="0"
-            placeholder="Deri"
+            placeholder={dict.to}
             value={maxPrice}
             onChange={(event) => setMaxPrice(event.target.value)}
           />
@@ -63,11 +65,11 @@ export function FiltersForm() {
           checked={inStock}
           onCheckedChange={(checked) => setInStock(checked === true)}
         />
-        <Label htmlFor="inStock">Vetëm në stok</Label>
+        <Label htmlFor="inStock">{dict.inStock}</Label>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>Rendit sipas</Label>
+        <Label>{dict.sort}</Label>
         <Select
           value={sort}
           onValueChange={(value) => setSort(value ?? "best")}
@@ -76,15 +78,15 @@ export function FiltersForm() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="best">Më të krahasueshmet</SelectItem>
-            <SelectItem value="price_asc">Çmimi: nga më i ulëti</SelectItem>
-            <SelectItem value="price_desc">Çmimi: nga më i larti</SelectItem>
-            <SelectItem value="newest">Emri A–ZH</SelectItem>
+            <SelectItem value="best">{dict.best}</SelectItem>
+            <SelectItem value="price_asc">{dict.priceAsc}</SelectItem>
+            <SelectItem value="price_desc">{dict.priceDesc}</SelectItem>
+            <SelectItem value="newest">{dict.name}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      <Button type="submit">Apliko filtrat</Button>
+      <Button type="submit">{dict.apply}</Button>
     </form>
   );
 }
