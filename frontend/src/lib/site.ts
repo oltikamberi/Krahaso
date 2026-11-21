@@ -9,7 +9,7 @@ function resolveSiteUrl(): string {
 
 export const SITE_URL = resolveSiteUrl();
 export const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "kontakt@krahaso.com";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "kontaktkrahaso@gmail.com";
 export const LEGAL_UPDATED = "3 nëntor 2026";
 export const LEGAL_UPDATED_EN = "3 November 2026";
 export const LEGAL_JURISDICTION = "Republika e Kosovës";
