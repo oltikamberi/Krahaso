@@ -82,7 +82,7 @@ function productQuery(filters: ProductFilters): string {
 export function getProducts(
   filters: ProductFilters,
 ): Promise<PageResponse<GroupedProduct>> {
-  return get<PageResponse<GroupedProduct>>(productQuery(filters), 30);
+  return get<PageResponse<GroupedProduct>>(productQuery(filters), 60);
 }
 
 export function getProductsFresh(

@@ -91,6 +91,10 @@ public class SellerCatalogSyncService {
         if (productDetail != null) {
             productDetail.clear();
         }
+        Cache groupedCatalog = cacheManager.getCache("groupedCatalog");
+        if (groupedCatalog != null) {
+            groupedCatalog.clear();
+        }
 
         log.info("Synced {} offers for seller {} ({}) to public catalog",
                 upserted, sellerId, seller.getBusinessName());

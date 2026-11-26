@@ -8,6 +8,8 @@ import com.krahaso.product.dto.ProductDetailDto;
 import com.krahaso.product.dto.ProductOfferDto;
 import com.krahaso.product.dto.ProductSummaryDto;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,12 +33,19 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ProductService {
 
+    /** Grouped category lists are reused for a minute so tab switches do not regroup the catalog. */
+    private static final long GROUPED_CACHE_TTL_MS = 60_000;
+
     private final ProductRepository productRepository;
     private final PriceHistoryRepository priceHistoryRepository;
+    private final CacheManager cacheManager;
 
-    public ProductService(ProductRepository productRepository, PriceHistoryRepository priceHistoryRepository) {
+    public ProductService(ProductRepository productRepository,
+                          PriceHistoryRepository priceHistoryRepository,
+                          CacheManager cacheManager) {
         this.productRepository = productRepository;
         this.priceHistoryRepository = priceHistoryRepository;
+        this.cacheManager = cacheManager;
     }
 
     public Page<ProductSummaryDto> findProducts(String categorySlug,
@@ -63,6 +73,18 @@ public class ProductService {
                                                String sort,
                                                int page,
                                                int size) {
+        String cacheKey = groupedCacheKey(categorySlug, minPrice, maxPrice, inStock, sort);
+        Cache cache = cacheManager.getCache("groupedCatalog");
+        long now = System.currentTimeMillis();
+        if (cache != null) {
+            Cache.ValueWrapper wrapper = cache.get(cacheKey);
+            if (wrapper != null
+                    && wrapper.get() instanceof GroupedCacheEntry entry
+                    && entry.expiresAt() > now) {
+                return page(entry.items(), page, size);
+            }
+        }
+
         List<Product> listings = productRepository.findAll(
                 buildSpec(categorySlug, null, null, inStock),
                 Sort.by(Sort.Direction.ASC, "currentPrice"));
@@ -98,9 +120,32 @@ public class ProductService {
                 .sorted(groupedComparator(sort))
                 .toList();
 
+        if (cache != null) {
+            cache.put(cacheKey, new GroupedCacheEntry(now + GROUPED_CACHE_TTL_MS, grouped));
+        }
+        return page(grouped, page, size);
+    }
+
+    private static Page<GroupedProductDto> page(List<GroupedProductDto> grouped, int page, int size) {
         int from = Math.min(page * size, grouped.size());
         int to = Math.min(from + size, grouped.size());
         return new PageImpl<>(grouped.subList(from, to), PageRequest.of(page, size), grouped.size());
+    }
+
+    private static String groupedCacheKey(String categorySlug,
+                                          BigDecimal minPrice,
+                                          BigDecimal maxPrice,
+                                          Boolean inStock,
+                                          String sort) {
+        return String.join("|",
+                categorySlug == null ? "" : categorySlug,
+                minPrice == null ? "" : minPrice.toPlainString(),
+                maxPrice == null ? "" : maxPrice.toPlainString(),
+                inStock == null ? "" : inStock.toString(),
+                sort == null ? "" : sort);
+    }
+
+    private record GroupedCacheEntry(long expiresAt, List<GroupedProductDto> items) implements Serializable {
     }
 
     /**

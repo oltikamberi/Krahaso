@@ -4,6 +4,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Keep a prefetched category page reusable so the next click does not wait.
+    staleTimes: {
+      dynamic: 60,
+      static: 60,
+    },
+  },
   env: {
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL ?? "https://krahaso-api.onrender.com",

@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { CategoryIcon } from "@/components/category-icon";
 import { LocaleLink, useLocale } from "@/components/locale-link";
+import { prefetchCatalogs } from "@/lib/catalog-cache";
 import { categorySeo, stripLocalePrefix } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 
@@ -24,6 +26,12 @@ export function CategoryNav({ categories }: { categories: Category[] }) {
   const path = stripLocalePrefix(pathname);
   const allActive = path === "/" || path.startsWith("/kerko");
   const isDark = theme === "dark";
+
+  const slugs = categories.map((category) => category.slug).join("|");
+
+  useEffect(() => {
+    prefetchCatalogs(slugs.split("|").filter(Boolean));
+  }, [slugs]);
 
   return (
     <>
@@ -107,6 +115,7 @@ function Chip({
     <LocaleLink
       href={href}
       aria-current={active ? "page" : undefined}
+      prefetch={true}
       className="flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors active:scale-[0.98]"
       style={{
         backgroundColor: active ? "var(--action)" : "var(--secondary)",
@@ -135,6 +144,7 @@ function Tab({
     <LocaleLink
       href={href}
       aria-current={active ? "page" : undefined}
+      prefetch={true}
       className="group relative flex shrink-0 items-center gap-2 px-4 py-3 text-[13px] transition-colors"
       style={{
         color: active ? "var(--heading)" : "var(--muted-foreground)",
