@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, HeartHandshake, X } from "lucide-react";
-import { SITE_NAME } from "@/lib/site";
+import { useLocale } from "@/components/locale-link";
 
 const STORAGE_KEY = "krahaso_support_popup_at";
 /** How long to wait after landing before the first auto-show. */
@@ -26,6 +26,53 @@ const WHOP_CHECKOUT: Record<(typeof AMOUNTS)[number], string> = {
   15: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_15?.trim() || "",
   20: process.env.NEXT_PUBLIC_WHOP_CHECKOUT_20?.trim() || "",
 };
+
+const COPY = {
+  sq: {
+    eyebrow: "Falas, sepse dikush la një pjesë",
+    titleLead: "Sapo pe ku kushton më lirë.",
+    titleAsk: "Lër €5.",
+    body: "Krahaso nuk merr komision nga blerja jote. Çmimet qëndrojnë të përditësuara sepse njerëzit që kursejnë këtu kthejnë një copë të vogël. €5 është më pak se diferenca që sheh mes dy dyqaneve, dhe e mban këtë faqe falas për blerjen tënde të radhës.",
+    give: "Lë €5 nga kursimi",
+    skip: "Vazhdo falas",
+    back: "Kthehu",
+    amountTitle: "Sa do të kthesh?",
+    amountBody: "€5 mjafton. Nëse kursimi yt ishte më i madh, lër më shumë. Pagesa hapet në një faqe të sigurt dhe nuk të regjistron askund.",
+    custom: "Ose shkruaj shumën tënde",
+    placeholder: "p.sh. 7",
+    range: (min: number, max: number) => `Nga €${min} deri në €${max}`,
+    methods: "Paguhet me",
+    missing: "Kjo shumë nuk është gati ende. Zgjidh një tjetër ose shkruaj një shumë.",
+    payError: "Nuk u hap pagesa. Provo përsëri.",
+    opening: "Duke hapur pagesën…",
+    continueWith: (amount: number) => `Lë €${amount}`,
+    continue: "Vazhdo",
+    close: "Mbyll",
+    amountLegend: "Shuma",
+  },
+  en: {
+    eyebrow: "Free, because someone left a little back",
+    titleLead: "You just saw the lower price.",
+    titleAsk: "Leave €5.",
+    body: "Krahaso takes no cut of your purchase. Prices stay updated because people who save here return a small piece of it. €5 is less than the gap between two stores, and it keeps this page free for your next buy.",
+    give: "Leave €5 of the saving",
+    skip: "Continue for free",
+    back: "Back",
+    amountTitle: "How much will you leave?",
+    amountBody: "€5 is enough. If your saving was bigger, leave more. Payment opens on a secure page, and you are not signed up for anything.",
+    custom: "Or type your own amount",
+    placeholder: "e.g. 7",
+    range: (min: number, max: number) => `From €${min} to €${max}`,
+    methods: "Pay with",
+    missing: "This amount is not ready yet. Pick another, or type one.",
+    payError: "Payment did not open. Try again.",
+    opening: "Opening payment…",
+    continueWith: (amount: number) => `Leave €${amount}`,
+    continue: "Continue",
+    close: "Close",
+    amountLegend: "Amount",
+  },
+} as const;
 
 type Step = "message" | "methods";
 type Amount = (typeof AMOUNTS)[number] | "other";
@@ -73,6 +120,7 @@ function rememberDismiss() {
 }
 
 export function SupportPopup() {
+  const copy = COPY[useLocale()];
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("message");
   const [amount, setAmount] = useState<Amount>(5);
@@ -145,7 +193,7 @@ export function SupportPopup() {
     (amount !== "other" ? Boolean(presetUrl) : customAmount !== null);
 
   const continueLabel =
-    displayAmount != null ? `Vazhdo me €${displayAmount}` : "Vazhdo";
+    displayAmount != null ? copy.continueWith(displayAmount) : copy.continue;
 
   async function startCustomCheckout() {
     if (customAmount === null) return;
@@ -162,14 +210,14 @@ export function SupportPopup() {
         message?: string;
       };
       if (!res.ok || !data.url) {
-        setError(data.message || "Nuk u hap pagesa. Provo përsëri.");
+        setError(data.message || copy.payError);
         setLoading(false);
         return;
       }
       close(true);
       window.open(data.url, "_blank", "noopener,noreferrer");
     } catch {
-      setError("Nuk u hap pagesa. Provo përsëri.");
+      setError(copy.payError);
       setLoading(false);
     }
   }
@@ -191,7 +239,7 @@ export function SupportPopup() {
     >
       <button
         type="button"
-        aria-label="Mbyll"
+        aria-label={copy.close}
         className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
         onClick={() => close(true)}
       />
@@ -207,7 +255,7 @@ export function SupportPopup() {
         <button
           type="button"
           onClick={() => close(true)}
-          aria-label="Mbyll"
+          aria-label={copy.close}
           className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition-opacity hover:opacity-80"
           style={{
             backgroundColor: "var(--secondary)",
@@ -237,16 +285,17 @@ export function SupportPopup() {
                 className="mb-2 text-xs font-bold uppercase tracking-[0.14em]"
                 style={{ color: "#047857" }}
               >
-                Përkrah {SITE_NAME}
+                {copy.eyebrow}
               </p>
               <h2 className="text-2xl font-extrabold leading-tight tracking-tight">
-                Ndihmo të vazhdojmë të kursejmë
+                {copy.titleLead}
+                <span className="mt-1 block whitespace-nowrap">{copy.titleAsk}</span>
               </h2>
             </div>
 
             <div className="px-6 pb-6 sm:px-8 sm:pb-8">
               <p className="text-[15px] leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
-                Nëse ke kursyer para te një produkt, një shumë e vogël nga ai kursim na ndihmon ta mbajmë Krahaso falas për të gjithë.
+                {copy.body}
               </p>
 
               <div className="mt-6 flex flex-col gap-2.5">
@@ -259,7 +308,7 @@ export function SupportPopup() {
                     color: "var(--action-foreground)",
                   }}
                 >
-                  Mbështet me një shumë të vogël
+                  {copy.give}
                 </button>
                 <button
                   type="button"
@@ -270,7 +319,7 @@ export function SupportPopup() {
                     color: "var(--foreground)",
                   }}
                 >
-                  Jo tani
+                  {copy.skip}
                 </button>
               </div>
             </div>
@@ -284,18 +333,18 @@ export function SupportPopup() {
               style={{ color: "var(--muted-foreground)" }}
             >
               <ArrowLeft className="h-4 w-4" />
-              Kthehu
+              {copy.back}
             </button>
 
             <h2 id="support-popup-title" className="mb-1 text-2xl font-extrabold tracking-tight">
-              Zgjidh shumën
+              {copy.amountTitle}
             </h2>
             <p className="mb-5 text-sm leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
-              Çdo shumë ndihmon. Pagesa hapet në një faqe të sigurt.
+              {copy.amountBody}
             </p>
 
             <fieldset className="mb-5">
-              <legend className="sr-only">Shuma</legend>
+              <legend className="sr-only">{copy.amountLegend}</legend>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {AMOUNTS.map((value) => {
                   const selected = amount === value;
@@ -328,7 +377,7 @@ export function SupportPopup() {
                   htmlFor="support-custom-amount"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  Ose shkruaj një shumë tjetër
+                  {copy.custom}
                 </label>
                 <div
                   className="flex min-h-12 items-center gap-2 rounded-2xl px-3.5"
@@ -345,7 +394,7 @@ export function SupportPopup() {
                     type="number"
                     inputMode="decimal"
                     step="0.01"
-                    placeholder="p.sh. 7"
+                    placeholder={copy.placeholder}
                     value={customRaw}
                     onChange={(e) => {
                       setCustomRaw(e.target.value);
@@ -361,14 +410,14 @@ export function SupportPopup() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px]" style={{ color: "var(--muted-foreground)" }}>
-                  Nga €{MIN_CUSTOM_EUR} deri në €{MAX_CUSTOM_EUR}
+                  {copy.range(MIN_CUSTOM_EUR, MAX_CUSTOM_EUR)}
                 </p>
               </div>
             </fieldset>
 
             <div className="mb-5">
               <p className="mb-2 text-xs font-semibold" style={{ color: "var(--muted-foreground)" }}>
-                Pagesa pranon
+                {copy.methods}
               </p>
               <div className="grid grid-cols-2 gap-2" aria-label="Metodat e pagesës">
                 <span
@@ -399,7 +448,7 @@ export function SupportPopup() {
 
             {presetMissing ? (
               <p className="mb-3 text-center text-[12px] leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
-                Kjo shumë nuk është gati ende. Zgjidh një tjetër ose shkruaj një shumë.
+                {copy.missing}
               </p>
             ) : null}
 
@@ -422,7 +471,7 @@ export function SupportPopup() {
                 color: "#ffffff",
               }}
             >
-              {loading ? "Duke hapur pagesën…" : continueLabel}
+              {loading ? copy.opening : continueLabel}
             </button>
           </div>
         )}
