@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { TrendingUp, Moon, Sun, Zap, Shield, Truck, HeartHandshake } from "lucide-react";
+import { TrendingUp, Moon, Sun, HeartHandshake, Megaphone } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { SUPPORT_POPUP_EVENT } from "@/components/support-popup";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -22,29 +22,19 @@ export function SiteHeader() {
           borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-1.5 sm:px-4">
-          <div
-            className="flex min-w-0 items-center gap-5 font-mono text-[10px] sm:text-[11px]"
-            style={{ color: "rgba(255,255,255,0.72)" }}
-          >
-            <span className="flex min-w-0 items-center gap-1.5 truncate">
-              <Zap className="h-3 w-3 shrink-0" style={{ color: "var(--deal)" }} />
-              {dict.header.pricesUpdated}
-            </span>
-            <span className="hidden items-center gap-1.5 sm:flex">
-              <Shield className="h-3 w-3" style={{ color: "var(--deal)" }} />
-              {dict.header.verifiedStores}
-            </span>
-            <span className="hidden items-center gap-1.5 md:flex">
-              <Truck className="h-3 w-3" style={{ color: "var(--deal)" }} />
-              {dict.header.delivery}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-3 font-mono text-[10px] text-white/60 sm:text-[11px]">
+        <div className="relative">
+          <p className="px-16 py-2 text-center text-[11px] font-semibold tracking-wide text-white/85 sm:px-4 sm:text-xs">
+            <Megaphone
+              aria-hidden
+              className="mr-1.5 inline-block h-3.5 w-3.5 align-[-2px]"
+              style={{ color: "var(--deal)" }}
+            />
+            {dict.header.banner}
+          </p>
+          <div className="absolute inset-y-0 right-2 flex items-center sm:hidden">
             <Suspense fallback={null}>
               <LanguageSwitcher compact />
             </Suspense>
-            <span>🇽🇰 €EUR</span>
           </div>
         </div>
       </div>
@@ -56,8 +46,8 @@ export function SiteHeader() {
           boxShadow: "0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(11,31,58,0.18)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
-          <LocaleLink href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-2 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
+            <LocaleLink href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
               style={{ backgroundColor: "var(--action)" }}
@@ -86,13 +76,13 @@ export function SiteHeader() {
             </span>
           </LocaleLink>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(SUPPORT_POPUP_EVENT))}
               aria-label={dict.header.supportAria}
               title={dict.header.supportTitle}
-              className="group flex h-8 items-center gap-1 rounded-full pl-1 pr-2 text-[11px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:gap-1.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
+              className="group flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:w-auto sm:gap-1.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
               style={{
                 background:
                   "linear-gradient(180deg, rgba(239,68,68,0.28) 0%, rgba(239,68,68,0.16) 100%)",
@@ -106,9 +96,9 @@ export function SiteHeader() {
               >
                 <HeartHandshake className="krahaso-heart-beat h-3 w-3 text-white sm:h-3.5 sm:w-3.5" />
               </span>
-              <span className="leading-none">
+              <span className="hidden leading-none sm:inline">
                 {dict.header.support}
-                <span className="hidden sm:inline"> {SITE_NAME}</span>
+                <span> {SITE_NAME}</span>
               </span>
             </button>
             <button
@@ -140,7 +130,7 @@ export function SiteHeader() {
             </LocaleLink>
             <LocaleLink
               href="/regjistrohu"
-              className="rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm"
+              className="rounded-lg px-2 py-1.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm"
               style={{
                 backgroundColor: "var(--action)",
                 color: "var(--action-foreground)",
@@ -154,6 +144,11 @@ export function SiteHeader() {
             >
               {dict.header.register}
             </LocaleLink>
+            <div className="hidden sm:block">
+              <Suspense fallback={null}>
+                <LanguageSwitcher compact />
+              </Suspense>
+            </div>
           </div>
         </div>
       </header>

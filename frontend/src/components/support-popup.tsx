@@ -184,7 +184,7 @@ export function SupportPopup() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center p-3 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="support-popup-title"
@@ -192,65 +192,68 @@ export function SupportPopup() {
       <button
         type="button"
         aria-label="Mbyll"
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
         onClick={() => close(true)}
       />
 
       <div
-        className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-2xl shadow-lg sm:rounded-xl"
+        className="relative max-h-[90dvh] w-full max-w-[440px] overflow-y-auto rounded-3xl shadow-2xl"
         style={{
           backgroundColor: "var(--popover)",
-          border: "1px solid var(--border)",
           color: "var(--foreground)",
+          border: "1px solid var(--border)",
         }}
       >
         <button
           type="button"
           onClick={() => close(true)}
           aria-label="Mbyll"
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded transition-opacity hover:opacity-70"
-          style={{ color: "var(--muted-foreground)" }}
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition-opacity hover:opacity-80"
+          style={{
+            backgroundColor: "var(--secondary)",
+            color: "var(--foreground)",
+          }}
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="px-4 pb-5 pt-6 sm:px-6 sm:pb-6 sm:pt-7">
-          {step === "message" ? (
-            <>
+        {step === "message" ? (
+          <div>
+            <div
+              className="px-6 pb-6 pt-8 sm:px-8"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(4,120,87,0.12) 0%, transparent 100%)",
+              }}
+            >
               <div
-                className="mb-4 flex h-10 w-10 items-center justify-center rounded"
-                style={{ backgroundColor: "var(--secondary)" }}
+                className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: "#047857", color: "#ffffff" }}
               >
-                <HeartHandshake className="h-5 w-5" style={{ color: "var(--brand-soft)" }} />
+                <HeartHandshake className="h-7 w-7" />
               </div>
-
               <p
                 id="support-popup-title"
-                className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: "var(--muted-foreground)" }}
+                className="mb-2 text-xs font-bold uppercase tracking-[0.14em]"
+                style={{ color: "#047857" }}
               >
-                Mbështet {SITE_NAME}
+                Përkrah {SITE_NAME}
               </p>
-
-              <h2 className="mb-3 text-xl font-extrabold tracking-tight leading-snug">
+              <h2 className="text-2xl font-extrabold leading-tight tracking-tight">
                 Ndihmo të vazhdojmë të kursejmë
               </h2>
+            </div>
 
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                Nëse keni kursyer një shumë të parave në produktet që keni blerë,
-                atëherë ju lutem na mbështesni punën tonë me një shumë të vogël prej
-                kursimit që keni bërë, në mënyrë që të vazhdojmë t&apos;ju kursejmë
-                para.
+            <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+              <p className="text-[15px] leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+                Nëse ke kursyer para te një produkt, një shumë e vogël nga ai kursim na ndihmon ta mbajmë Krahaso falas për të gjithë.
               </p>
 
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="mt-6 flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={() => setStep("methods")}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-bold transition-opacity hover:opacity-95"
+                  className="inline-flex min-h-12 items-center justify-center rounded-2xl px-4 text-sm font-bold transition-opacity hover:opacity-95"
                   style={{
                     backgroundColor: "var(--action)",
                     color: "var(--action-foreground)",
@@ -261,7 +264,7 @@ export function SupportPopup() {
                 <button
                   type="button"
                   onClick={() => close(true)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-opacity hover:opacity-80"
+                  className="inline-flex min-h-12 items-center justify-center rounded-2xl px-4 text-sm font-semibold transition-opacity hover:opacity-80"
                   style={{
                     backgroundColor: "var(--secondary)",
                     color: "var(--foreground)",
@@ -270,271 +273,159 @@ export function SupportPopup() {
                   Jo tani
                 </button>
               </div>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => setStep("message")}
-                className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-70"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Kthehu
-              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="px-6 pb-6 pt-7 sm:px-8 sm:pb-8">
+            <button
+              type="button"
+              onClick={() => setStep("message")}
+              className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:opacity-70"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Kthehu
+            </button>
 
-              <h2
-                id="support-popup-title"
-                className="mb-5 text-lg font-extrabold tracking-tight"
-              >
-                Mbështetja
-              </h2>
+            <h2 id="support-popup-title" className="mb-1 text-2xl font-extrabold tracking-tight">
+              Zgjidh shumën
+            </h2>
+            <p className="mb-5 text-sm leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+              Çdo shumë ndihmon. Pagesa hapet në një faqe të sigurt.
+            </p>
 
-              <fieldset className="mb-5">
-                <legend
-                  className="mb-2.5 font-mono text-[10px] font-bold uppercase tracking-wider"
-                  style={{ color: "var(--muted-foreground)" }}
-                >
-                  Shuma
-                </legend>
-                <div className="grid grid-cols-4 gap-2">
-                  {AMOUNTS.map((value) => {
-                    const selected = amount === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => {
-                          setAmount(value);
-                          setCustomRaw("");
-                          setError(null);
-                        }}
-                        aria-pressed={selected}
-                        className="flex min-h-11 items-center justify-center rounded-lg font-mono text-sm font-bold tabular-nums transition-colors"
-                        style={{
-                          backgroundColor: selected
-                            ? "var(--brand)"
-                            : "var(--background)",
-                          color: selected ? "#ffffff" : "var(--foreground)",
-                          border: selected
-                            ? "1px solid var(--brand)"
-                            : "1px solid var(--border)",
-                        }}
-                      >
-                        €{value}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-2.5">
-                  <label className="sr-only" htmlFor="support-custom-amount">
-                    Shuma në euro
-                  </label>
-                  <div
-                    className="flex min-h-11 items-center gap-2 rounded-lg px-3"
-                    style={{
-                      backgroundColor: "var(--background)",
-                      border:
-                        amount === "other"
-                          ? "1px solid var(--brand)"
-                          : "1px solid var(--border)",
-                    }}
-                  >
-                    <span
-                      className="font-mono text-sm font-bold"
-                      style={{ color: "var(--muted-foreground)" }}
-                    >
-                      €
-                    </span>
-                    <input
-                      id="support-custom-amount"
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      placeholder="Shkruaj shumën"
-                      value={customRaw}
-                      onChange={(e) => {
-                        setCustomRaw(e.target.value);
-                        setAmount("other");
+            <fieldset className="mb-5">
+              <legend className="sr-only">Shuma</legend>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {AMOUNTS.map((value) => {
+                  const selected = amount === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setAmount(value);
+                        setCustomRaw("");
                         setError(null);
                       }}
-                      onFocus={() => {
-                        setAmount("other");
-                        setError(null);
+                      aria-pressed={selected}
+                      className="flex min-h-14 items-center justify-center rounded-2xl font-mono text-base font-bold tabular-nums transition-transform active:scale-[0.98]"
+                      style={{
+                        backgroundColor: selected ? "#047857" : "var(--background)",
+                        color: selected ? "#ffffff" : "var(--foreground)",
+                        border: selected ? "1px solid #047857" : "1px solid var(--border)",
+                        boxShadow: selected ? "0 8px 20px rgba(4,120,87,0.25)" : "none",
                       }}
-                      className="w-full bg-transparent font-mono text-sm font-bold outline-none"
-                      style={{ color: "var(--foreground)" }}
-                    />
-                  </div>
-                </div>
-              </fieldset>
-
-              <div className="mb-6">
-                <p
-                  className="mb-2.5 font-mono text-[10px] font-bold uppercase tracking-wider"
-                  style={{ color: "var(--muted-foreground)" }}
-                >
-                  Metodat e pagesës që mbështeten
-                </p>
-                <div
-                  className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-                  aria-label="Metodat e pagesës"
-                >
-                  {/* Card */}
-                  <span
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl px-3"
-                    style={{
-                      backgroundColor: "#f3f4f6",
-                      border: "1px solid #e5e7eb",
-                      color: "var(--foreground)",
-                    }}
-                    aria-label="Card"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-[15px] w-[15px] shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      aria-hidden
                     >
-                      <rect x="2.5" y="5.5" width="19" height="13" rx="2.25" />
-                      <path d="M2.5 10h19" />
-                      <path d="M6.5 15h3.5" />
-                    </svg>
-                    <span className="text-[12px] font-semibold tracking-tight">
-                      Card
-                    </span>
-                  </span>
-
-                  {/* Apple Pay */}
-                  <span
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-white"
-                    style={{
-                      backgroundColor: "#0a0a0a",
-                      border: "1px solid #0a0a0a",
-                    }}
-                    aria-label="Apple Pay"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4 shrink-0"
-                      fill="currentColor"
-                      aria-hidden
-                    >
-                      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-                    </svg>
-                    <span className="text-[12px] font-semibold tracking-tight">
-                      Pay
-                    </span>
-                  </span>
-
-                  {/* Google Pay */}
-                  <span
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3"
-                    style={{
-                      backgroundColor: "var(--background)",
-                      border: "1px solid var(--border)",
-                      color: "var(--foreground)",
-                    }}
-                    aria-label="Google Pay"
-                  >
-                    <svg
-                      viewBox="0 0 18 18"
-                      className="h-3.5 w-3.5 shrink-0"
-                      aria-hidden
-                    >
-                      <path
-                        fill="#4285F4"
-                        d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8c-.2 1.1-.8 2-1.8 2.6v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.4z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.2c-.8.5-1.9.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9v2.3C2.4 15.9 5.5 18 9 18z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M3.9 10.7c-.2-.5-.3-1.1-.3-1.7s.1-1.2.3-1.7V5H.9C.3 6.2 0 7.5 0 9s.3 2.8.9 4l3-2.3z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6C13.5.9 11.4 0 9 0 5.5 0 2.4 2.1.9 5l3 2.3C4.6 5.2 6.6 3.6 9 3.6z"
-                      />
-                    </svg>
-                    <span className="text-[12px] font-semibold tracking-tight">
-                      Pay
-                    </span>
-                  </span>
-
-                  {/* Crypto / Bitcoin */}
-                  <span
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3"
-                    style={{
-                      backgroundColor: "var(--background)",
-                      border: "1px solid var(--border)",
-                      color: "var(--foreground)",
-                    }}
-                    aria-label="Crypto"
-                  >
-                    <span
-                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] text-[11px] font-bold leading-none text-white"
-                      style={{ backgroundColor: "#F7931A" }}
-                      aria-hidden
-                    >
-                      ₿
-                    </span>
-                    <span className="text-[12px] font-semibold tracking-tight">
-                      Crypto
-                    </span>
-                  </span>
-                </div>
+                      €{value}
+                    </button>
+                  );
+                })}
               </div>
-
-              {presetMissing ? (
-                <p
-                  className="mb-3 text-center text-[11px] leading-relaxed"
+              <div className="mt-3">
+                <label
+                  className="mb-1.5 block text-xs font-semibold"
+                  htmlFor="support-custom-amount"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  Whop nuk është konfiguruar ende për këtë shumë. Vendosni linkun
-                  në .env.local.
-                </p>
-              ) : null}
-
-              {error ? (
-                <p
-                  className="mb-3 text-center text-[11px] leading-relaxed"
-                  style={{ color: "var(--destructive, #b91c1c)" }}
+                  Ose shkruaj një shumë tjetër
+                </label>
+                <div
+                  className="flex min-h-12 items-center gap-2 rounded-2xl px-3.5"
+                  style={{
+                    backgroundColor: "var(--background)",
+                    border: amount === "other" ? "1px solid #047857" : "1px solid var(--border)",
+                  }}
                 >
-                  {error}
+                  <span className="font-mono text-sm font-bold" style={{ color: "var(--muted-foreground)" }}>
+                    €
+                  </span>
+                  <input
+                    id="support-custom-amount"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    placeholder="p.sh. 7"
+                    value={customRaw}
+                    onChange={(e) => {
+                      setCustomRaw(e.target.value);
+                      setAmount("other");
+                      setError(null);
+                    }}
+                    onFocus={() => {
+                      setAmount("other");
+                      setError(null);
+                    }}
+                    className="w-full bg-transparent font-mono text-sm font-bold outline-none"
+                    style={{ color: "var(--foreground)" }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px]" style={{ color: "var(--muted-foreground)" }}>
+                  Nga €{MIN_CUSTOM_EUR} deri në €{MAX_CUSTOM_EUR}
                 </p>
-              ) : null}
+              </div>
+            </fieldset>
 
-              <button
-                type="button"
-                disabled={!canContinue}
-                onClick={() => {
-                  if (amount === "other") void startCustomCheckout();
-                  else onContinuePreset();
-                }}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-bold transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                style={{
-                  backgroundColor: "var(--action)",
-                  color: "var(--action-foreground)",
-                }}
-              >
-                {loading ? "Duke hapur pagesën…" : continueLabel}
-              </button>
-
-              <p
-                className="mt-3 text-center text-[11px] leading-relaxed"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                Do të hapet faqja e pagesës. Kartë, Apple Pay ose Google Pay.
+            <div className="mb-5">
+              <p className="mb-2 text-xs font-semibold" style={{ color: "var(--muted-foreground)" }}>
+                Pagesa pranon
               </p>
-            </>
-          )}
-        </div>
+              <div className="grid grid-cols-2 gap-2" aria-label="Metodat e pagesës">
+                <span
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold"
+                  style={{ backgroundColor: "var(--secondary)", color: "var(--foreground)" }}
+                >
+                  Kartë
+                </span>
+                <span
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-black px-3 text-[12px] font-semibold text-white"
+                >
+                  Apple Pay
+                </span>
+                <span
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold"
+                  style={{ backgroundColor: "var(--secondary)", color: "var(--foreground)" }}
+                >
+                  Google Pay
+                </span>
+                <span
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold"
+                  style={{ backgroundColor: "var(--secondary)", color: "var(--foreground)" }}
+                >
+                  Crypto
+                </span>
+              </div>
+            </div>
+
+            {presetMissing ? (
+              <p className="mb-3 text-center text-[12px] leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+                Kjo shumë nuk është gati ende. Zgjidh një tjetër ose shkruaj një shumë.
+              </p>
+            ) : null}
+
+            {error ? (
+              <p className="mb-3 text-center text-[12px] leading-relaxed" style={{ color: "var(--destructive, #b91c1c)" }}>
+                {error}
+              </p>
+            ) : null}
+
+            <button
+              type="button"
+              disabled={!canContinue}
+              onClick={() => {
+                if (amount === "other") void startCustomCheckout();
+                else onContinuePreset();
+              }}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-sm font-bold transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+              style={{
+                backgroundColor: "#047857",
+                color: "#ffffff",
+              }}
+            >
+              {loading ? "Duke hapur pagesën…" : continueLabel}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

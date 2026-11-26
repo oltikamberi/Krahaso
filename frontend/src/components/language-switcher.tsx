@@ -21,7 +21,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         hrefLang="sq-XK"
         lang="sq"
         aria-current={locale === "sq" ? "true" : undefined}
-        className="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-[11px]"
+        className="rounded px-1 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors sm:px-1.5 sm:text-[11px]"
         style={{
           color: locale === "sq" ? "#fff" : "rgba(255,255,255,0.55)",
           backgroundColor: locale === "sq" ? "rgba(255,255,255,0.16)" : "transparent",
@@ -37,7 +37,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         hrefLang="en"
         lang="en"
         aria-current={locale === "en" ? "true" : undefined}
-        className="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-[11px]"
+        className="rounded px-1 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors sm:px-1.5 sm:text-[11px]"
         style={{
           color: locale === "en" ? "#fff" : "rgba(255,255,255,0.55)",
           backgroundColor: locale === "en" ? "rgba(255,255,255,0.16)" : "transparent",

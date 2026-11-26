@@ -88,9 +88,7 @@ type Dictionary = {
   };
   brandTagline: string;
   header: {
-    pricesUpdated: string;
-    verifiedStores: string;
-    delivery: string;
+    banner: string;
     supportAria: string;
     supportTitle: string;
     support: string;
@@ -228,9 +226,7 @@ const SQ: Dictionary = {
   },
   brandTagline: "Krahaso çmimet në Kosovë",
   header: {
-    pricesUpdated: "Çmime të përditësuara çdo ditë",
-    verifiedStores: "Dyqane të verifikuara",
-    delivery: "Dorëzim në Kosovë",
+    banner: "Platforma nr.1 në Kosovë për krahasimin e çmimeve.",
     supportAria: `Përkrah ${SITE_NAME} — ndihmo që platforma të mbetet falas`,
     supportTitle: `Përkrah ${SITE_NAME}`,
     support: "Përkrah",
@@ -275,7 +271,7 @@ const SQ: Dictionary = {
     titleHighlight: "çmimet",
     titleAfter: "në Kosovë",
     subtitle:
-      "Shih sa kushton i njëjti telefon, laptop ose TV te Gjirafa50, Neptun, Foleja, Startech24 dhe dyqane të tjera në Kosovë — para se të blish.",
+      "Shih sa kushton i njëjti produkt nga shitës të ndryshëm, shiko çmimet dhe merr ofertën ma të mirë, kurse dhe fito.",
     searchPlaceholder: "Kërko iPhone, laptop, televizor…",
     searchAria: "Kërko produkte",
     search: "Kërko",
@@ -428,9 +424,7 @@ const EN: Dictionary = {
   },
   brandTagline: "Compare prices in Kosovo",
   header: {
-    pricesUpdated: "Prices updated every day",
-    verifiedStores: "Verified stores",
-    delivery: "Delivery in Kosovo",
+    banner: "The no.1 platform in Kosovo for comparing prices.",
     supportAria: `Support ${SITE_NAME} — help keep the platform free`,
     supportTitle: `Support ${SITE_NAME}`,
     support: "Support",
@@ -475,7 +469,7 @@ const EN: Dictionary = {
     titleHighlight: "prices",
     titleAfter: "in Kosovo",
     subtitle:
-      "See what the same phone, laptop or TV costs at Gjirafa50, Neptun, Foleja, Startech24 and other stores in Kosovo — before you buy.",
+      "See what the same product costs from different sellers, compare the prices, and take the best offer — save and win.",
     searchPlaceholder: "Search iPhone, laptop, TV…",
     searchAria: "Search products",
     search: "Search",
