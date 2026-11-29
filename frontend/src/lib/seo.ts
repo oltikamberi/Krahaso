@@ -108,8 +108,8 @@ export function productSeo(
       ? `${product.name} — from ${price} at ${storeCount} store${storeCount === 1 ? "" : "s"} | ${SITE_NAME}`
       : `${product.name} | ${SITE_NAME}`;
     const description = cheapest
-      ? `Compare ${product.name} prices in Kosovo. Lowest price ${price}${stores ? ` at ${stores}` : ""}. Check every store before you buy.`
-      : `Compare ${product.name} across online stores in Kosovo on ${SITE_NAME}.`;
+      ? `Find the cheapest price for ${product.name} in Kosovo. Compare prices${stores ? ` at ${stores}` : ""}. Lowest price ${price}.`
+      : `Compare prices for ${product.name} across online stores in Kosovo on ${SITE_NAME}.`;
     return { title, description };
   }
 
@@ -117,8 +117,8 @@ export function productSeo(
     ? `${product.name} — nga ${price} te ${storeCount} dyqane | ${SITE_NAME}`
     : `${product.name} | ${SITE_NAME}`;
   const description = cheapest
-    ? `Krahasoni ${product.name} në Kosovë. Çmimi më i ulët ${price}${stores ? ` te ${stores}` : ""}. Shihni çdo dyqan para se të blini.`
-    : `Krahasoni ${product.name} nga dyqanet online në Kosovë në ${SITE_NAME}.`;
+    ? `Gjej çmimin më të lirë për ${product.name} në Kosovë. Krahaso çmimet${stores ? ` te ${stores}` : ""}. Më i ulëti ${price}.`
+    : `Krahaso çmimet e ${product.name} nga dyqanet online në Kosovë në ${SITE_NAME}.`;
   return { title, description };
 }
 
@@ -128,12 +128,12 @@ export function organizationJsonLd() {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: ["Krahaso", "Krahasoje", "Krahaso Çmimin"],
+    alternateName: ["MaiLiri", "Mailiri", "Mai Liri", "Krahaso çmimet", "Krahaso Cmimin"],
     url: SITE_URL,
     logo: absoluteUrl("/opengraph-image"),
     email: CONTACT_EMAIL,
     description:
-      "Platformë krahasimi çmimesh nga dyqanet online në Kosovë. Price comparison from online stores in Kosovo.",
+      "Krahaso çmimet dhe gjej çmimin më të lirë nga dyqanet online në Kosovë. Compare prices and find the cheapest offer from online stores in Kosovo.",
     areaServed: [
       { "@type": "Country", name: "Kosovo" },
       { "@type": "Country", name: "Albania" },
@@ -154,6 +154,11 @@ export function websiteJsonLd(locale: Locale) {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
+    alternateName: locale === "en" ? "MaiLiri" : ["MaiLiri", "Krahaso çmimet"],
+    description:
+      locale === "en"
+        ? "Compare prices and find the cheapest price from online stores in Kosovo."
+        : "Krahaso çmimet dhe gjej çmimin më të lirë nga dyqanet online në Kosovë.",
     url: localizedUrl(locale, "/"),
     inLanguage: locale === "en" ? "en" : "sq-XK",
     publisher: { "@id": `${SITE_URL}/#organization` },

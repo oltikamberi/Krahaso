@@ -184,25 +184,31 @@ const SQ: Dictionary = {
   htmlLang: "sq-XK",
   ogLocale: "sq_XK",
   seo: {
-    homeTitle: `${SITE_NAME} — Krahaso çmimet në Kosovë | Telefona, laptopë, TV`,
+    homeTitle: `Krahaso çmimet në Kosovë | ${SITE_NAME}`,
     homeDescription:
-      "Krahaso çmimet e telefonëve, laptopëve, televizorëve dhe pajisjeve shtëpiake nga dyqanet online në Kosovë. Gjej sa kushton para se të blish.",
+      "Gjej çmimin më të lirë për telefona, laptopë, TV dhe pajisje shtëpiake. Krahaso çmimet e të njëjtit produkt te dyqanet online në Kosovë, para se të blish.",
     keywords: [
+      "krahaso çmimet",
       "krahaso çmimet Kosovë",
-      "çmimi më i lirë",
-      "sa kushton",
-      "telefona Kosovë",
-      "laptopë Kosovë",
-      "televizorë Kosovë",
+      "krahaso cmimet",
+      "gjej çmimin më të lirë",
+      "gjej cmimin me te lire",
+      "çmimi më i lirë Kosovë",
+      "cmimi me i lire kosove",
+      "sa kushton në Kosovë",
+      "telefona më të lirë Kosovë",
+      "laptopë më të lirë Kosovë",
+      "televizor më i lirë Kosovë",
       "krahasimi i çmimeve",
+      "MaiLiri",
     ],
-    searchTitle: `Kërko produkte | ${SITE_NAME}`,
-    searchDescription: `Kërko dhe krahaso çmimet e produkteve në ${SITE_NAME}.`,
-    howTitle: `Si funksionon — krahasimi i çmimeve | ${SITE_NAME}`,
+    searchTitle: `Kërko dhe krahaso çmimet | ${SITE_NAME}`,
+    searchDescription: `Kërko një produkt dhe gjej çmimin më të lirë nga dyqanet online në Kosovë.`,
+    howTitle: `Si të krahasosh çmimet në Kosovë | ${SITE_NAME}`,
     howDescription:
-      `Si i krahason ${SITE_NAME} çmimet nga dyqanet online në Kosovë dhe si të gjesh ofertën më të lirë para blerjes.`,
-    faqTitle: `Pyetje të shpeshta | ${SITE_NAME}`,
-    faqDescription: `Përgjigje për krahasimin e çmimeve në Kosovë, stokun, dyqanet dhe llogaritë e shitësve në ${SITE_NAME}.`,
+      `Si funksionon ${SITE_NAME}: krahaso çmimet e të njëjtit produkt dhe gjej çmimin më të lirë para se të blish.`,
+    faqTitle: `Si të gjej çmimin më të lirë në Kosovë | ${SITE_NAME}`,
+    faqDescription: `Si të krahasosh çmimet dhe të gjesh çmimin më të lirë në Kosovë me ${SITE_NAME}. Përgjigje për stokun, dyqanet dhe blerjen.`,
     contactTitle: `Na kontaktoni | ${SITE_NAME}`,
     contactDescription: `Shkruani ekipit të ${SITE_NAME} për platformën, privatësinë ose bashkëpunime. Për porosi kontaktoni dyqanin.`,
     reportTitle: `Raportoni gabim | ${SITE_NAME}`,
@@ -224,9 +230,9 @@ const SQ: Dictionary = {
     productFallbackTitle: `Produkt | ${SITE_NAME}`,
     categoryFallbackTitle: `Kategori | ${SITE_NAME}`,
   },
-  brandTagline: "Krahaso çmimet në Kosovë",
+  brandTagline: "Krahaso çmimet. Gjej çmimin më të lirë.",
   header: {
-    banner: "Platforma nr.1 në Kosovë për krahasimin e çmimeve.",
+    banner: "Krahaso çmimet. Gjej çmimin më të lirë në Kosovë.",
     supportAria: `Përkrah ${SITE_NAME} — ndihmo që platforma të mbetet falas`,
     supportTitle: `Përkrah ${SITE_NAME}`,
     support: "Përkrah",
@@ -237,7 +243,7 @@ const SQ: Dictionary = {
   },
   footer: {
     blurb:
-      "Krahasim çmimesh nga dyqanet online në Kosovë. Disa dyqane dërgojnë edhe në Shqipëri.",
+      "Krahaso çmimet dhe gjej çmimin më të lirë nga dyqanet online në Kosovë. Disa dyqane dërgojnë edhe në Shqipëri.",
     copyright: `© 2026 ${SITE_NAME}. Të gjitha të drejtat e rezervuara.`,
     madeIn: "Bërë me krenari në Kosovë",
     language: "Gjuha",
@@ -271,7 +277,7 @@ const SQ: Dictionary = {
     titleHighlight: "çmimet",
     titleAfter: "në Kosovë",
     subtitle:
-      "Shih sa kushton i njëjti produkt nga shitës të ndryshëm, shiko çmimet dhe merr ofertën ma të mirë, kurse dhe fito.",
+      "Gjej çmimin më të lirë për të njëjtin produkt te shitës të ndryshëm. Krahaso çmimet, merr ofertën më të mirë, kurse dhe fito.",
     searchPlaceholder: "Kërko iPhone, laptop, televizor…",
     searchAria: "Kërko produkte",
     search: "Kërko",
@@ -279,15 +285,15 @@ const SQ: Dictionary = {
   },
   stats: {
     aria: "Si funksionon",
-    badge: "Nr. 1 në Kosovë",
-    headingBefore: "Platforma",
-    headingHighlight: "numër 1",
-    headingAfter: "për krahasimin e çmimeve në Kosovë",
+    badge: "Krahaso çmimet",
+    headingBefore: "Gjej",
+    headingHighlight: "çmimin",
+    headingAfter: "më të lirë në Kosovë",
     steps: ["Shiko", "Krahaso", "Kurse", "Përfito"],
   },
   home: {
     listTitle: "Krahaso produktet",
-    listSubtitle: "Çmimet më të mira nga dyqanet në Kosovë, renditur sipas kursimit.",
+    listSubtitle: "Gjej çmimin më të lirë. Çmimet nga dyqanet në Kosovë, renditur sipas kursimit.",
     emptyTitle: "Nuk u gjet asnjë produkt",
     emptyBody: "Nis backend-in ose provo përsëri më vonë.",
   },
@@ -328,7 +334,7 @@ const SQ: Dictionary = {
     specsSoon: "Specifikat do të shtohen së shpejti.",
     comparePrices: "Krahaso çmimet",
     summary: (name, price, store, count) =>
-      `Krahasoni «${name}» nga ${count} dyqane në Kosovë. Çmimi më i ulët është ${price} te ${store}.`,
+      `Gjej çmimin më të lirë për «${name}» nga ${count} dyqane në Kosovë. Krahaso çmimet: më i ulëti është ${price} te ${store}.`,
   },
   language: {
     sq: "Shqip",
@@ -341,7 +347,7 @@ const SQ: Dictionary = {
       name: "Telefona",
       title: `Telefona më të lirë në Kosovë — krahaso çmimet | ${SITE_NAME}`,
       description:
-        "Krahasoni çmimet e iPhone, Samsung, Xiaomi dhe telefonëve të tjerë në Kosovë. Shihni ku kushton më lirë te Gjirafa50, Neptun, Foleja, Startech24 dhe dyqane të tjera.",
+        "Krahaso çmimet e iPhone, Samsung, Xiaomi dhe telefonëve të tjerë në Kosovë. Gjej çmimin më të lirë te Gjirafa50, Neptun, Foleja, Startech24 dhe dyqane të tjera.",
       intro:
         "Lista e telefonëve të mençur në stok, të krahasuar nga dyqanet online në Kosovë. Hapni produktin për të parë çmimin e çdo shitësi para se të blini.",
     },
@@ -349,7 +355,7 @@ const SQ: Dictionary = {
       name: "Laptopë",
       title: `Laptopë më të lirë në Kosovë — krahaso çmimet | ${SITE_NAME}`,
       description:
-        "Krahasoni çmimet e laptopëve në Kosovë: Lenovo, HP, Dell, ASUS, MacBook dhe më shumë. Gjej konfigurimin e duhur me çmimin më të ulët.",
+        "Krahaso çmimet e laptopëve në Kosovë: Lenovo, HP, Dell, ASUS, MacBook dhe më shumë. Gjej çmimin më të lirë për konfigurimin që të duhet.",
       intro:
         "Laptopë për punë, shkollë dhe shtëpi, me RAM, procesor dhe disk të krahasuar. Çmimet vijnë nga dyqanet lokale në Kosovë.",
     },
@@ -357,7 +363,7 @@ const SQ: Dictionary = {
       name: "Gaming",
       title: `Produkte gaming në Kosovë — laptopë, monitorë, karrige | ${SITE_NAME}`,
       description:
-        "Krahasoni çmimet e laptopëve gaming, kompjuterëve, monitorëve, karrigeve dhe konsolave në Kosovë. Gjej ofertën më të lirë para blerjes.",
+        "Krahaso çmimet e laptopëve gaming, kompjuterëve, monitorëve, karrigeve dhe konsolave në Kosovë. Gjej çmimin më të lirë para blerjes.",
       intro:
         "Pajisje gaming në stok nga dyqanet në Kosovë. Krahasoni laptopë, PC, monitorë dhe aksesorë para se të paguani.",
     },
@@ -365,7 +371,7 @@ const SQ: Dictionary = {
       name: "Televizorë",
       title: `Televizorë më të lirë në Kosovë — 4K, Smart TV | ${SITE_NAME}`,
       description:
-        "Krahasoni çmimet e televizorëve Samsung, LG, Sony dhe të tjerë në Kosovë. Smart TV, 4K dhe QLED nga disa dyqane në një vend.",
+        "Krahaso çmimet e televizorëve Samsung, LG, Sony dhe të tjerë në Kosovë. Gjej çmimin më të lirë për Smart TV, 4K dhe QLED.",
       intro:
         "Televizorë smart në stok, të krahasuar sipas madhësisë dhe çmimit nga dyqanet online në Kosovë.",
     },
@@ -373,7 +379,7 @@ const SQ: Dictionary = {
       name: "Pajisje Shtëpiake",
       title: `Pajisje shtëpiake në Kosovë — krahaso çmimet | ${SITE_NAME}`,
       description:
-        "Krahasoni çmimet e pajisjeve shtëpiake në Kosovë: fshesa, aparate kafeje, furrë dhe kuzhinë. Gjej ku kushton më lirë.",
+        "Krahaso çmimet e pajisjeve shtëpiake në Kosovë: fshesa, aparate kafeje, furrë dhe kuzhinë. Gjej çmimin më të lirë te disa dyqane.",
       intro:
         "Pajisje për shtëpi dhe kuzhinë nga dyqanet në Kosovë. Krahasoni çmimin e të njëjtit model te disa shitës.",
     },
@@ -384,23 +390,26 @@ const EN: Dictionary = {
   htmlLang: "en",
   ogLocale: "en_US",
   seo: {
-    homeTitle: `${SITE_NAME} — Compare prices in Kosovo | Phones, laptops, TVs`,
+    homeTitle: `Compare prices in Kosovo — find the cheapest | ${SITE_NAME}`,
     homeDescription:
-      "Compare prices for phones, laptops, TVs and home appliances from online stores in Kosovo. Find the cheapest offer before you buy.",
+      "Find the cheapest price for phones, laptops, TVs and home appliances. Compare prices for the same product across online stores in Kosovo before you buy.",
     keywords: [
       "compare prices Kosovo",
-      "cheap phones Kosovo",
-      "laptops Kosovo",
+      "find the cheapest price Kosovo",
+      "cheapest price in Kosovo",
       "price comparison Kosovo",
-      "TVs Kosovo",
+      "cheap phones Kosovo",
+      "cheap laptops Kosovo",
+      "cheap TVs Kosovo",
+      "MaiLiri",
     ],
-    searchTitle: `Search products | ${SITE_NAME}`,
-    searchDescription: `Search and compare product prices on ${SITE_NAME}.`,
-    howTitle: `How it works — price comparison | ${SITE_NAME}`,
+    searchTitle: `Search and compare prices | ${SITE_NAME}`,
+    searchDescription: `Search a product and find the cheapest price from online stores in Kosovo.`,
+    howTitle: `How to compare prices in Kosovo | ${SITE_NAME}`,
     howDescription:
-      `How ${SITE_NAME} compares prices from online stores in Kosovo and how to find the cheapest offer before you buy.`,
-    faqTitle: `Frequently asked questions | ${SITE_NAME}`,
-    faqDescription: `Answers about price comparison in Kosovo, stock, stores and seller accounts on ${SITE_NAME}.`,
+      `How ${SITE_NAME} works: compare prices for the same product and find the cheapest price before you buy.`,
+    faqTitle: `How to find the cheapest price in Kosovo | ${SITE_NAME}`,
+    faqDescription: `How to compare prices and find the cheapest offer in Kosovo with ${SITE_NAME}. Answers on stock, stores and buying.`,
     contactTitle: `Contact us | ${SITE_NAME}`,
     contactDescription: `Contact the ${SITE_NAME} team about the platform, privacy or partnerships. For orders, contact the store.`,
     reportTitle: `Report an error | ${SITE_NAME}`,
@@ -422,9 +431,9 @@ const EN: Dictionary = {
     productFallbackTitle: `Product | ${SITE_NAME}`,
     categoryFallbackTitle: `Category | ${SITE_NAME}`,
   },
-  brandTagline: "Compare prices in Kosovo",
+  brandTagline: "Compare prices. Find the cheapest price.",
   header: {
-    banner: "The no.1 platform in Kosovo for comparing prices.",
+    banner: "Compare prices. Find the cheapest price in Kosovo.",
     supportAria: `Support ${SITE_NAME} — help keep the platform free`,
     supportTitle: `Support ${SITE_NAME}`,
     support: "Support",
@@ -435,7 +444,7 @@ const EN: Dictionary = {
   },
   footer: {
     blurb:
-      "Price comparison from online stores in Kosovo. Some shops also ship to Albania.",
+      "Compare prices and find the cheapest offer from online stores in Kosovo. Some shops also ship to Albania.",
     copyright: `© 2026 ${SITE_NAME}. All rights reserved.`,
     madeIn: "Made with pride in Kosovo",
     language: "Language",
@@ -469,7 +478,7 @@ const EN: Dictionary = {
     titleHighlight: "prices",
     titleAfter: "in Kosovo",
     subtitle:
-      "See what the same product costs from different sellers, compare the prices, and take the best offer — save and win.",
+      "Find the cheapest price for the same product from different sellers. Compare prices, take the best offer, and save.",
     searchPlaceholder: "Search iPhone, laptop, TV…",
     searchAria: "Search products",
     search: "Search",
@@ -477,15 +486,15 @@ const EN: Dictionary = {
   },
   stats: {
     aria: "How it works",
-    badge: "No. 1 in Kosovo",
-    headingBefore: "The",
-    headingHighlight: "number 1",
-    headingAfter: "price comparison platform in Kosovo",
+    badge: "Compare prices",
+    headingBefore: "Find",
+    headingHighlight: "the cheapest",
+    headingAfter: "price in Kosovo",
     steps: ["Look", "Compare", "Save", "Benefit"],
   },
   home: {
     listTitle: "Compare products",
-    listSubtitle: "Best prices from stores in Kosovo, ranked by how much you save.",
+    listSubtitle: "Find the cheapest price. Offers from stores in Kosovo, ranked by how much you save.",
     emptyTitle: "No products found",
     emptyBody: "Start the backend or try again later.",
   },
@@ -526,7 +535,7 @@ const EN: Dictionary = {
     specsSoon: "Specifications will be added soon.",
     comparePrices: "Compare prices",
     summary: (name, price, store, count) =>
-      `Compare ${name} across ${count} stores in Kosovo. The lowest price is ${price} at ${store}.`,
+      `Find the cheapest price for ${name} across ${count} stores in Kosovo. Compare prices: the lowest is ${price} at ${store}.`,
   },
   language: {
     sq: "Shqip",

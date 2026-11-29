@@ -25,8 +25,8 @@ export default async function HowItWorksPage() {
       title={en ? "How it works" : "Si funksionon"}
       intro={
         en
-          ? `${SITE_NAME} shows the same product from several online stores in Kosovo, so you can see where it costs less before you buy.`
-          : `${SITE_NAME} tregon të njëjtin produkt nga disa dyqane online në Kosovë, që të shihni ku kushton më lirë para se të blini.`
+          ? `${SITE_NAME} shows the same product from several online stores in Kosovo, so you can compare prices and find the cheapest one before you buy.`
+          : `${SITE_NAME} të lejon të krahasosh çmimet e të njëjtit produkt nga disa dyqane online në Kosovë dhe të gjesh çmimin më të lirë para se të blish.`
       }
     >
       <LegalSection title={en ? "1. Search or browse" : "1. Kërkoni ose shfletoni"}>

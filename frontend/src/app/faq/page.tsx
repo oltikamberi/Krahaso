@@ -28,6 +28,10 @@ export default async function FaqPage() {
     locale === "en"
       ? [
           {
+            q: "How do I find the cheapest price in Kosovo?",
+            a: `Search the product on ${SITE_NAME}, compare prices for the same model at stores that have it in stock, and open the lowest offer. You buy from the store, not from us.`,
+          },
+          {
             q: `Does ${SITE_NAME} sell products?`,
             a: "No. We are a comparison platform. You buy from the store you choose.",
           },
@@ -66,6 +70,10 @@ export default async function FaqPage() {
         ]
       : [
           {
+            q: "Si e gjej çmimin më të lirë në Kosovë?",
+            a: `Kërko produktin në ${SITE_NAME}, krahaso çmimet e të njëjtit model te dyqanet që e kanë në stok, dhe hap ofertën më të ulët. Blerja bëhet te dyqani, jo te ne.`,
+          },
+          {
             q: `A shet ${SITE_NAME} produkte?`,
             a: "Jo. Ne jemi platformë krahasimi. Blerja bëhet te dyqani që zgjidhni.",
           },
@@ -103,7 +111,7 @@ export default async function FaqPage() {
           },
         ];
 
-  items[4].node = (
+  items[5].node = (
     <>
       {locale === "en" ? "Open " : "Hapni "}
       <Link href={registerHref} className="font-semibold underline">
@@ -122,8 +130,8 @@ export default async function FaqPage() {
         title={locale === "en" ? "Frequently asked questions" : "Pyetje të shpeshta"}
         intro={
           locale === "en"
-            ? "Short answers on how the platform works. If you cannot find yours, write to us."
-            : "Përgjigje të shkurtra për mënyrën se si punon platforma. Nëse nuk e gjeni përgjigjen, na shkruani."
+            ? "How to compare prices and find the cheapest offer in Kosovo, plus short answers on how the platform works."
+            : "Si të krahasosh çmimet dhe të gjesh çmimin më të lirë në Kosovë, plus përgjigje të shkurtra për platformën."
         }
       >
         <dl className="space-y-6">

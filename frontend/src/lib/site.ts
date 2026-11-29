@@ -1,5 +1,5 @@
 /** Public operator details used by footer and legal pages. */
-export const SITE_NAME = "Krahaso Cmimin";
+export const SITE_NAME = "MaiLiri.com";
 
 function resolveSiteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();

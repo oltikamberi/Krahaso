@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { SITE_NAME } from "@/lib/site";
 
-export const alt = `${SITE_NAME} — Krahaso çmimet në Kosovë / Compare prices in Kosovo`;
+export const alt = `${SITE_NAME} — Krahaso çmimet. Gjej çmimin më të lirë në Kosovë`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
             Krahaso çmimet në Kosovë
           </div>
           <div style={{ fontSize: 32, color: "rgba(255,255,255,0.78)" }}>
-            Compare prices in Kosovo · Telefona, laptopë, TV
+            Gjej çmimin më të lirë · Telefona, laptopë, TV
           </div>
         </div>
         <div style={{ display: "flex", gap: 24, fontSize: 22, color: "rgba(255,255,255,0.7)" }}>

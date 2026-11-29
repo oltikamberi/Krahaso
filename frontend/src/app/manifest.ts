@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${SITE_NAME} — Krahaso çmimet në Kosovë`,
     short_name: SITE_NAME,
     description:
-      "Krahaso çmimet e telefonëve, laptopëve dhe pajisjeve nga dyqanet online në Kosovë.",
+      "Krahaso çmimet dhe gjej çmimin më të lirë për telefona, laptopë dhe pajisje nga dyqanet online në Kosovë.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b1f3a",
