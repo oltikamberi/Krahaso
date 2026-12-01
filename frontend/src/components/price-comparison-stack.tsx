@@ -55,9 +55,8 @@ export function PriceComparisonStack({ offers, currency }: Props) {
           <span
             className="rounded-md px-2 py-0.5 text-xs font-bold"
             style={{
-              backgroundColor: "var(--cheapest-bg)",
-              color: "var(--deal-foreground)",
-              border: "1px solid var(--cheapest-border)",
+              backgroundColor: "var(--savings-bg)",
+              color: "var(--savings)",
             }}
           >
             Çmime të njejta
@@ -102,7 +101,7 @@ export function PriceComparisonStack({ offers, currency }: Props) {
                       color: "#ffffff",
                     }}
                   >
-                    Më i lirë
+                    Ma i liri
                   </span>
                 )}
               </div>

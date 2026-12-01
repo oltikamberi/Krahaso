@@ -1,4 +1,4 @@
-import { fetchStatic } from "../http.js";
+import { extractJsonLdProducts, fetchStatic } from "../http.js";
 import { parsePrice } from "../parse-price.js";
 import { sleep } from "../normalize.js";
 import { upgradeScrapedImageUrl } from "../image-url.js";
@@ -148,6 +148,92 @@ function guessBrand(name: string): string | null {
   return parts[0] ?? null;
 }
 
+/**
+ * Category cards do not show stock. The product page does: the
+ * "Disponueshmëria" row says "Nuk ka stok", the gallery has a
+ * "NUK KA STOK" overlay, and JSON-LD availability is OutOfStock.
+ * Returns null when the page has no stock signal, so a failed or
+ * incomplete page is not treated as sold out.
+ */
+export function folejaPageInStock($: cheerio.CheerioAPI): boolean | null {
+  const $detail = $(".product-detail").first();
+  const $scope = $detail.length > 0 ? $detail : $("body");
+  if ($scope.find(".no-stock-overlay").length > 0) return false;
+
+  const stockText = $scope
+    .find(".product-available-stock")
+    .first()
+    .text()
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  if (
+    stockText.includes("nuk ka stok") ||
+    stockText.includes("nuk ka stock") ||
+    stockText === "0"
+  ) {
+    return false;
+  }
+
+  for (const product of extractJsonLdProducts($)) {
+    const offers = product.offers;
+    const offer = Array.isArray(offers) ? offers[0] : offers;
+    if (!offer || typeof offer !== "object") continue;
+    const availability = String(
+      (offer as Record<string, unknown>).availability ?? "",
+    );
+    if (/OutOfStock|SoldOut|Discontinued/i.test(availability)) return false;
+    if (/InStock|LimitedAvailability|PreOrder|PreSale/i.test(availability)) {
+      return true;
+    }
+  }
+
+  if (stockText.length > 0) return true;
+  return null;
+}
+
+const STOCK_CONCURRENCY = 4;
+
+/** Open each product page and set inStock from the Disponueshmëria row. */
+async function applyFolejaStock(products: ScrapedProduct[]): Promise<void> {
+  if (products.length === 0) return;
+  console.log(
+    `  [foleja] checking stock on ${products.length} product pages`,
+  );
+  let cursor = 0;
+  let outOfStock = 0;
+  let unknown = 0;
+
+  async function worker(): Promise<void> {
+    while (cursor < products.length) {
+      const product = products[cursor++];
+      try {
+        const $ = await fetchStatic(product.productUrl);
+        const inStock = folejaPageInStock($);
+        if (inStock === null) {
+          unknown++;
+        } else {
+          product.inStock = inStock;
+          if (!inStock) outOfStock++;
+        }
+      } catch (error) {
+        unknown++;
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(
+          `  [foleja] stock check failed for ${product.productUrl}: ${message}`,
+        );
+      }
+      await sleep(150);
+    }
+  }
+
+  const workers = Math.min(STOCK_CONCURRENCY, products.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  console.log(
+    `  [foleja] stock check done — ${outOfStock} out of stock, ${unknown} unread`,
+  );
+}
+
 function parseCards(
   $: cheerio.CheerioAPI,
   categorySlug: string,
@@ -241,6 +327,7 @@ export const folejaAdapter: SiteAdapter = {
       }
     }
 
+    await applyFolejaStock(products);
     return products;
   },
 };

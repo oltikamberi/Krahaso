@@ -41,6 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
       description: dict.seo.homeDescription,
       path: "/",
     }),
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    },
     other: {
       "geo.region": "XK",
       "geo.placename": locale === "en" ? "Pristina, Kosovo" : "Prishtinë, Kosovë",

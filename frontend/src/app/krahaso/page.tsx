@@ -107,7 +107,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
                   </span>
                   {product.price === lowestPrice && (
                     <Badge variant="secondary" className="ml-2 text-green-700">
-                      Më i liri
+                      Ma i liri
                     </Badge>
                   )}
                 </TableCell>

@@ -212,9 +212,8 @@ export default async function ProductPage({ params }: PageProps) {
                 <span
                   className="mb-1 rounded-md px-2.5 py-1 text-sm font-bold"
                   style={{
-                    backgroundColor: "var(--cheapest-bg)",
-                    color: "var(--deal-foreground)",
-                    border: "1px solid var(--cheapest-border)",
+                    backgroundColor: "var(--savings-bg)",
+                    color: "var(--savings)",
                   }}
                 >
                   {dict.product.samePrice}

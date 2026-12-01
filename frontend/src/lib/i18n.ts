@@ -184,7 +184,7 @@ const SQ: Dictionary = {
   htmlLang: "sq-XK",
   ogLocale: "sq_XK",
   seo: {
-    homeTitle: `Krahaso çmimet në Kosovë | ${SITE_NAME}`,
+    homeTitle: `${SITE_NAME} | Gjej çmimet më të lira në Kosovë`,
     homeDescription:
       "Gjej çmimin më të lirë për telefona, laptopë, TV dhe pajisje shtëpiake. Krahaso çmimet e të njëjtit produkt te dyqanet online në Kosovë, para se të blish.",
     keywords: [
@@ -273,11 +273,11 @@ const SQ: Dictionary = {
   nav: { categories: "Kategoritë", all: "Të gjitha" },
   hero: {
     badge: "Çmime të përditësuara sot",
-    titleBefore: "Krahaso",
-    titleHighlight: "çmimet",
+    titleBefore: "Gjej",
+    titleHighlight: "çmimet më të lira",
     titleAfter: "në Kosovë",
     subtitle:
-      "Gjej çmimin më të lirë për të njëjtin produkt te shitës të ndryshëm. Krahaso çmimet, merr ofertën më të mirë, kurse dhe fito.",
+      "Kërko produktin tënd, shiko ofertat dhe merre me çmimin më të ulët.",
     searchPlaceholder: "Kërko iPhone, laptop, televizor…",
     searchAria: "Kërko produkte",
     search: "Kërko",
@@ -390,7 +390,7 @@ const EN: Dictionary = {
   htmlLang: "en",
   ogLocale: "en_US",
   seo: {
-    homeTitle: `Compare prices in Kosovo — find the cheapest | ${SITE_NAME}`,
+    homeTitle: `${SITE_NAME} | Find the cheapest prices in Kosovo`,
     homeDescription:
       "Find the cheapest price for phones, laptops, TVs and home appliances. Compare prices for the same product across online stores in Kosovo before you buy.",
     keywords: [
@@ -474,11 +474,11 @@ const EN: Dictionary = {
   nav: { categories: "Categories", all: "All" },
   hero: {
     badge: "Prices updated today",
-    titleBefore: "Compare",
-    titleHighlight: "prices",
+    titleBefore: "Find",
+    titleHighlight: "the cheapest prices",
     titleAfter: "in Kosovo",
     subtitle:
-      "Find the cheapest price for the same product from different sellers. Compare prices, take the best offer, and save.",
+      "Search for your product, see the offers, and get it at the lowest price.",
     searchPlaceholder: "Search iPhone, laptop, TV…",
     searchAria: "Search products",
     search: "Search",

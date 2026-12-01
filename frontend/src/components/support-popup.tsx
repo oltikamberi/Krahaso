@@ -14,7 +14,7 @@ export const SUPPORT_POPUP_EVENT = "krahaso:toggle-support-popup";
 
 const AMOUNTS = [5, 10, 15, 20] as const;
 const MIN_CUSTOM_EUR = 1;
-const MAX_CUSTOM_EUR = 1500;
+const MAX_CUSTOM_EUR = 2000;
 
 /**
  * Whop one-time checkout links for fixed tip amounts (public purchase_url values).
@@ -197,6 +197,14 @@ export function SupportPopup() {
 
   async function startCustomCheckout() {
     if (customAmount === null) return;
+    const presetMatch = AMOUNTS.find((value) => value === customAmount);
+    const knownUrl = presetMatch ? whopHref(presetMatch) : null;
+    if (knownUrl) {
+      close(true);
+      window.open(knownUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
@@ -214,8 +222,8 @@ export function SupportPopup() {
         setLoading(false);
         return;
       }
-      close(true);
-      window.open(data.url, "_blank", "noopener,noreferrer");
+      // Same-tab navigation still works after the request. A new tab here gets blocked.
+      window.location.assign(data.url);
     } catch {
       setError(copy.payError);
       setLoading(false);

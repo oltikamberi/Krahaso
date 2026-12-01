@@ -1,6 +1,5 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { LocaleLink, useLocale } from "@/components/locale-link";
 import { getDictionary } from "@/lib/i18n";
@@ -17,15 +16,13 @@ export function SiteFooter() {
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 pb-8 pt-12 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
-          <div className="mb-3 flex items-center gap-2">
-            <div
-              className="flex h-6 w-6 items-center justify-center rounded-md"
-              style={{ backgroundColor: "var(--action)" }}
-            >
-              <TrendingUp className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="font-extrabold text-white">{SITE_NAME}</span>
-          </div>
+          <LocaleLink href="/" className="mb-3 inline-flex">
+            <img
+              src={theme === "dark" ? "/mailiri-logo-dark-background.svg" : "/mailiri-logo.svg"}
+              alt={SITE_NAME}
+              className="h-10 w-auto"
+            />
+          </LocaleLink>
           <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
             {dict.footer.blurb}
           </p>

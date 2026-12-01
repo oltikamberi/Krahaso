@@ -228,7 +228,7 @@ export default function FramerCarousel({
                 : "bg-white opacity-80 hover:scale-110 hover:opacity-100"
             }`}
           >
-            <ChevronLeft className="h-5 w-5" style={{ color: "var(--foreground)" }} />
+            <ChevronLeft className="h-5 w-5 text-[#0f172a]" />
           </motion.button>
 
           <motion.button
@@ -242,7 +242,7 @@ export default function FramerCarousel({
                 : "bg-white opacity-80 hover:scale-110 hover:opacity-100"
             }`}
           >
-            <ChevronRight className="h-5 w-5" style={{ color: "var(--foreground)" }} />
+            <ChevronRight className="h-5 w-5 text-[#0f172a]" />
           </motion.button>
 
           <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 sm:bottom-4 sm:gap-2">

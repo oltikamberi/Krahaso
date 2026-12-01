@@ -23,11 +23,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -99,7 +101,7 @@ public class ProductService {
             byKey.computeIfAbsent(key, ignored -> new ArrayList<>()).add(product);
         }
 
-        List<GroupedProductDto> grouped = new ArrayList<>();
+        List<CatalogMerchandising.Card> ranked = new ArrayList<>();
         for (List<Product> bucket : byKey.values()) {
             for (List<Product> cluster : ProductMatching.partitionCompatible(bucket)) {
                 GroupedProductDto card = toGrouped(cluster);
@@ -107,18 +109,23 @@ public class ProductService {
                 if (card == null || card.offerCount() < 2) {
                     continue;
                 }
-                grouped.add(card);
+                ranked.add(new CatalogMerchandising.Card(card, newestAdded(cluster)));
             }
         }
 
-        grouped = grouped.stream()
-                .filter(g -> {
-                    if (minPrice != null && g.lowestPrice().compareTo(minPrice) < 0) return false;
-                    if (maxPrice != null && g.lowestPrice().compareTo(maxPrice) > 0) return false;
-                    return true;
-                })
-                .sorted(groupedComparator(sort))
-                .toList();
+        ranked.removeIf(card -> {
+            BigDecimal price = card.product().lowestPrice();
+            if (minPrice != null && price.compareTo(minPrice) < 0) return true;
+            if (maxPrice != null && price.compareTo(maxPrice) > 0) return true;
+            return false;
+        });
+
+        List<GroupedProductDto> grouped = homeBrowse(categorySlug, sort)
+                ? CatalogMerchandising.arrange(ranked)
+                : ranked.stream()
+                        .map(CatalogMerchandising.Card::product)
+                        .sorted(groupedComparator(sort))
+                        .toList();
 
         if (cache != null) {
             cache.put(cacheKey, new GroupedCacheEntry(now + GROUPED_CACHE_TTL_MS, grouped));
@@ -219,6 +226,26 @@ public class ProductService {
             case "neptun" -> 9;
             default -> 5;
         };
+    }
+
+    /** Home grid only. A category page stays in the requested price or match order. */
+    private static boolean homeBrowse(String categorySlug, String sort) {
+        if (categorySlug != null && !categorySlug.isBlank()) {
+            return false;
+        }
+        if (sort == null || sort.isBlank()) {
+            return true;
+        }
+        return "best".equalsIgnoreCase(sort.trim());
+    }
+
+    private static Instant newestAdded(List<Product> listings) {
+        return listings.stream()
+                .filter(Product::isInStock)
+                .map(Product::getCreatedAt)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(Instant.EPOCH);
     }
 
     private Comparator<GroupedProductDto> groupedComparator(String sort) {

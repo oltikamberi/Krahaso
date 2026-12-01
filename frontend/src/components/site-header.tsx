@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { TrendingUp, Moon, Sun, HeartHandshake, Megaphone } from "lucide-react";
+import { Moon, Sun, HeartHandshake, Megaphone } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { SUPPORT_POPUP_EVENT } from "@/components/support-popup";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -18,7 +18,7 @@ export function SiteHeader() {
     <>
       <div
         style={{
-          backgroundColor: isDark ? "#000000" : "var(--trust)",
+          backgroundColor: "var(--trust)",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
@@ -42,28 +42,17 @@ export function SiteHeader() {
       <header
         className="sticky top-0 z-50"
         style={{
-          backgroundColor: isDark ? "#0a0a0a" : "var(--trust)",
+          backgroundColor: "var(--trust)",
           boxShadow: "0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(11,31,58,0.18)",
         }}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-2 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
-            <LocaleLink href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-              style={{ backgroundColor: "var(--action)" }}
-            >
-              <TrendingUp className="h-4 w-4" strokeWidth={2.5} style={{ color: "#4ade80" }} />
-            </div>
-            <div className="relative whitespace-nowrap pb-1">
-              <span className="text-[15px] font-extrabold tracking-tight text-white sm:text-base">
-                {SITE_NAME}
-              </span>
-              <span
-                aria-hidden
-                className="absolute bottom-0 left-0 h-[3px] w-full rounded-full"
-                style={{ backgroundColor: "#059669" }}
-              />
-            </div>
+            <LocaleLink href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <img
+              src={isDark ? "/mailiri-logo-dark-background.svg" : "/mailiri-logo.svg"}
+              alt={SITE_NAME}
+              className="h-auto max-h-16 w-auto max-w-[calc(100vw-11.75rem)] sm:max-h-20 sm:max-w-[15rem]"
+            />
             <span
               className="hidden self-start rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] sm:inline"
               style={{

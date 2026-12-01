@@ -27,6 +27,25 @@ function absoluteUrl(href: string): string {
   return `https://gjirafa50.com${href.startsWith("/") ? href : `/${href}`}`;
 }
 
+/**
+ * Sold-out products stay on the category card with an "E shitur" label
+ * and an `.icon-sold-out` badge. The product page also says "Jashtë stokut".
+ */
+export function gjirafaCardInStock($card: cheerio.Cheerio<any>): boolean {
+  if ($card.find(".icon-sold-out, .sold-out").length > 0) return false;
+  const badge = $card
+    .find("section")
+    .first()
+    .text()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+  return !(
+    badge.includes("e shitur") ||
+    badge.includes("jashtë stokut") ||
+    badge.includes("jashte stokut")
+  );
+}
+
 function parseCards(
   $: cheerio.CheerioAPI,
   categorySlug: string,
@@ -54,8 +73,6 @@ function parseCards(
       null;
     const productUrl = absoluteUrl(href);
 
-    // Category listings don't expose OOS badges — presence on the listing
-    // means available. Products missing from a full scrape are marked OOS in db.
     products.push({
       categorySlug,
       externalId: productUrl,
@@ -65,7 +82,7 @@ function parseCards(
       productUrl,
       price,
       currency: "EUR",
-      inStock: true,
+      inStock: gjirafaCardInStock($card),
       specs: {},
     });
   }

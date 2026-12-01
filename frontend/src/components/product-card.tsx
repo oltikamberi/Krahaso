@@ -131,9 +131,8 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
             <span
               className="inline-flex w-full items-center justify-center rounded-md px-1.5 py-1 @[240px]:w-auto @[240px]:justify-start @[240px]:px-2"
               style={{
-                backgroundColor: "var(--cheapest-bg)",
-                color: "var(--deal-foreground)",
-                border: "1px solid var(--cheapest-border)",
+                backgroundColor: "var(--savings-bg)",
+                color: "var(--savings)",
               }}
               title="Të gjitha dyqanet kanë të njëjtin çmim"
             >
@@ -179,7 +178,7 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
                         color: "#ffffff",
                       }}
                     >
-                      Më i lirë
+                      Ma i liri
                     </span>
                   )}
                   <span
