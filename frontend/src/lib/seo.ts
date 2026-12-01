@@ -117,7 +117,7 @@ export function productSeo(
     ? `${product.name} — nga ${price} te ${storeCount} dyqane | ${SITE_NAME}`
     : `${product.name} | ${SITE_NAME}`;
   const description = cheapest
-    ? `Gjej çmimin më të lirë për ${product.name} në Kosovë. Krahaso çmimet${stores ? ` te ${stores}` : ""}. Më i ulëti ${price}.`
+    ? `Shiko çmimin më të lirë për ${product.name} në Kosovë. Krahaso çmimet${stores ? ` te ${stores}` : ""}. Më i ulëti ${price}.`
     : `Krahaso çmimet e ${product.name} nga dyqanet online në Kosovë në ${SITE_NAME}.`;
   return { title, description };
 }

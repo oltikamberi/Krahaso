@@ -334,7 +334,7 @@ const SQ: Dictionary = {
     specsSoon: "Specifikat do të shtohen së shpejti.",
     comparePrices: "Krahaso çmimet",
     summary: (name, price, store, count) =>
-      `Gjej çmimin më të lirë për «${name}» nga ${count} dyqane në Kosovë. Krahaso çmimet: më i ulëti është ${price} te ${store}.`,
+      `Shiko çmimin më të lirë për ${name} nga ${count} dyqane në Kosovë. Krahaso çmimet: më i ulëti është ${price} te ${store}.`,
   },
   language: {
     sq: "Shqip",
