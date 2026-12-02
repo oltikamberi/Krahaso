@@ -126,6 +126,9 @@ public class ProductService {
                         .map(CatalogMerchandising.Card::product)
                         .sorted(groupedComparator(sort))
                         .toList();
+        if (gamingBrowse(categorySlug, sort)) {
+            grouped = CatalogMerchandising.withGamingGear(grouped);
+        }
 
         if (cache != null) {
             cache.put(cacheKey, new GroupedCacheEntry(now + GROUPED_CACHE_TTL_MS, grouped));
@@ -228,6 +231,17 @@ public class ProductService {
         };
     }
 
+    /** Gaming category default. Price sorts stay a strict price order. */
+    private static boolean gamingBrowse(String categorySlug, String sort) {
+        if (categorySlug == null || !"gaming".equalsIgnoreCase(categorySlug.trim())) {
+            return false;
+        }
+        if (sort == null || sort.isBlank()) {
+            return true;
+        }
+        return "best".equalsIgnoreCase(sort.trim());
+    }
+
     /** Home grid only. A category page stays in the requested price or match order. */
     private static boolean homeBrowse(String categorySlug, String sort) {
         if (categorySlug != null && !categorySlug.isBlank()) {
@@ -252,14 +266,42 @@ public class ProductService {
         Comparator<GroupedProductDto> byStores =
                 Comparator.comparingInt(GroupedProductDto::offerCount).reversed();
         Comparator<GroupedProductDto> byPrice = Comparator.comparing(GroupedProductDto::lowestPrice);
+        Comparator<GroupedProductDto> bySavings = Comparator.comparing(
+                ProductService::savings, Comparator.reverseOrder());
         return switch (sort == null ? "" : sort) {
             case "price_desc" -> byPrice.reversed();
             case "price_asc" -> byPrice;
-            case "newest" -> Comparator.comparing(GroupedProductDto::name);
-            // Default & "best": multi-store matches first, then cheapest
-            case "best", "" -> byStores.thenComparing(byPrice);
-            default -> byStores.thenComparing(byPrice);
+            case "newest" -> Comparator.comparing(GroupedProductDto::name, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+            // Category default: largest gap between the cheapest and dearest in-stock offer.
+            case "best", "" -> bySavings.thenComparing(byStores).thenComparing(byPrice);
+            default -> bySavings.thenComparing(byStores).thenComparing(byPrice);
         };
+    }
+
+    /** Euros between the highest and lowest in-stock offer. Offers are stored cheapest-first. */
+    private static BigDecimal savings(GroupedProductDto card) {
+        List<ProductOfferDto> offers = card.offers();
+        if (offers == null || offers.size() < 2) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal low = null;
+        BigDecimal high = null;
+        for (ProductOfferDto offer : offers) {
+            BigDecimal price = offer.price();
+            if (price == null) {
+                continue;
+            }
+            if (low == null || price.compareTo(low) < 0) {
+                low = price;
+            }
+            if (high == null || price.compareTo(high) > 0) {
+                high = price;
+            }
+        }
+        if (low == null || high == null) {
+            return BigDecimal.ZERO;
+        }
+        return high.subtract(low);
     }
 
     private Specification<Product> buildSpec(String categorySlug,

@@ -148,7 +148,6 @@ type Dictionary = {
     price: string;
     from: string;
     to: string;
-    inStock: string;
     sort: string;
     best: string;
     priceAsc: string;
@@ -232,10 +231,10 @@ const SQ: Dictionary = {
   },
   brandTagline: "Krahaso çmimet. Gjej çmimin më të lirë.",
   header: {
-    banner: "Krahaso çmimet. Gjej çmimin më të lirë në Kosovë.",
-    supportAria: `Përkrah ${SITE_NAME} — ndihmo që platforma të mbetet falas`,
-    supportTitle: `Përkrah ${SITE_NAME}`,
-    support: "Përkrah",
+    banner: "Mos blej produktin tënd pa e shikuar tek MaiLiri.com.",
+    supportAria: "Mbaje MaiLiri falas — ndihmo që platforma të mbetet falas",
+    supportTitle: "Mbaje MaiLiri falas",
+    support: "Mbaje MaiLiri falas",
     lightTheme: "Tema e çelët",
     darkTheme: "Tema e errët",
     login: "Kyçu",
@@ -273,7 +272,7 @@ const SQ: Dictionary = {
   nav: { categories: "Kategoritë", all: "Të gjitha" },
   hero: {
     badge: "Çmime të përditësuara sot",
-    titleBefore: "Gjej",
+    titleBefore: "Shiko",
     titleHighlight: "çmimet më të lira",
     titleAfter: "në Kosovë",
     subtitle:
@@ -309,14 +308,13 @@ const SQ: Dictionary = {
   },
   filters: {
     title: "Filtrat",
-    price: "Çmimi (€)",
+    price: "Çmimi",
     from: "Nga",
     to: "Deri",
-    inStock: "Vetëm në stok",
     sort: "Rendit sipas",
-    best: "Më të krahasueshmet",
-    priceAsc: "Çmimi: nga më i ulëti",
-    priceDesc: "Çmimi: nga më i larti",
+    best: "Kursimi më i madh",
+    priceAsc: "Çmimi më i ulëti",
+    priceDesc: "Çmimi më i larti",
     name: "Emri A–ZH",
     apply: "Apliko filtrat",
   },
@@ -434,9 +432,9 @@ const EN: Dictionary = {
   brandTagline: "Compare prices. Find the cheapest price.",
   header: {
     banner: "Compare prices. Find the cheapest price in Kosovo.",
-    supportAria: `Support ${SITE_NAME} — help keep the platform free`,
-    supportTitle: `Support ${SITE_NAME}`,
-    support: "Support",
+    supportAria: "Support MaiLiri — help keep the platform free",
+    supportTitle: "Support MaiLiri",
+    support: "Support MaiLiri",
     lightTheme: "Light theme",
     darkTheme: "Dark theme",
     login: "Log in",
@@ -510,14 +508,13 @@ const EN: Dictionary = {
   },
   filters: {
     title: "Filters",
-    price: "Price (€)",
+    price: "Price",
     from: "From",
     to: "To",
-    inStock: "In stock only",
     sort: "Sort by",
-    best: "Best matches",
-    priceAsc: "Price: low to high",
-    priceDesc: "Price: high to low",
+    best: "Biggest saving",
+    priceAsc: "Lowest price",
+    priceDesc: "Highest price",
     name: "Name A–Z",
     apply: "Apply filters",
   },

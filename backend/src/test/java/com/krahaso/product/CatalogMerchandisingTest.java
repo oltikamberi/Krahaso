@@ -117,6 +117,73 @@ class CatalogMerchandisingTest {
     }
 
     @Test
+    @DisplayName("a gaming page keeps a chair and accessories ahead of the extra monitors")
+    void gamingPageKeepsChairsAndAccessories() {
+        List<GroupedProductDto> savingsOrder = List.of(
+                product("gaming", "Monitor Dell Alienware AW2723DF, 27\", WQHD"),
+                product("gaming", "Monitor Dell Alienware AW2524HF, 24.5\", FullHD"),
+                product("gaming", "Monitor AOC 25G3ZM/BK, 24.5\", FullHD"),
+                product("gaming", "Laptop gaming MSI Cyborg A17"),
+                product("gaming", "Monitor Gaming Samsung 25\" LS25BG400EUXEN"),
+                product("gaming", "Gaming Monitor DELL AW3225QF, 31.5\""),
+                product("gaming", "Monitor Gaming Xiaomi 34\" G34WQi"),
+                product("gaming", "Monitor AOC 24.5\" 25G4SXU"),
+                product("gaming", "Karrige Trust Gaming GXT708R, e zezë/ kuqe"),
+                product("gaming", "Kufje HyperX Cloud III, të zeza"),
+                product("gaming", "Tastierë HAVIT KB902L"),
+                product("gaming", "Tavolinë gaming Huzaro Hero 1.9"),
+                product("gaming", "Desktop Gaming PC Ryzen 7")
+        );
+
+        List<GroupedProductDto> mixed = CatalogMerchandising.withGamingGear(savingsOrder);
+
+        assertThat(mixed.getFirst().name()).contains("AW2723DF");
+        assertThat(mixed.subList(0, 8))
+                .extracting(CatalogMerchandising::gear)
+                .contains(
+                        CatalogMerchandising.Gear.CHAIR,
+                        CatalogMerchandising.Gear.TABLE,
+                        CatalogMerchandising.Gear.ACCESSORY);
+        assertThat(mixed.subList(0, 8).stream().filter(item -> CatalogMerchandising.gear(item) == CatalogMerchandising.Gear.ACCESSORY))
+                .hasSize(2);
+        assertThat(CatalogMerchandising.gear(product("gaming", "Desktop Gaming PC Ryzen 7")))
+                .isEqualTo(CatalogMerchandising.Gear.OTHER);
+        assertThat(mixed).extracting(GroupedProductDto::name)
+                .containsExactlyInAnyOrderElementsOf(savingsOrder.stream().map(GroupedProductDto::name).toList());
+    }
+
+    @Test
+    @DisplayName("the home page keeps a chair and an accessory without moving a phone")
+    void homePageKeepsAChairAndAnAccessory() {
+        List<GroupedProductDto> page = new ArrayList<>();
+        page.add(product("laptope", "Laptop Dell Pro 15"));
+        page.add(product("gaming", "Monitor Dell Alienware AW2524HF"));
+        page.add(product("televizore", "Televizor Samsung 75"));
+        page.add(product("telefona", "iPhone 18 Pro 256GB"));
+        page.add(product("gaming", "Monitor AOC 25G3ZM"));
+        page.add(product("gaming", "Monitor Gaming Xiaomi 34 G34WQi"));
+        page.add(product("gaming", "Monitor ASUS TUF VG249Q5A"));
+        for (int i = page.size(); i < 24; i++) {
+            page.add(product("televizore", "Televizor filler " + i));
+        }
+        page.add(product("gaming", "Kufje HyperX Cloud III"));
+        page.add(product("gaming", "Karrige Trust Gaming GXT708R"));
+        page.add(product("gaming", "Tavolinë gaming Huzaro Hero 1.9"));
+
+        List<GroupedProductDto> mixed = CatalogMerchandising.withHomeGamingGear(page);
+
+        assertThat(mixed.getFirst().name()).contains("Laptop Dell");
+        assertThat(mixed.get(1).name()).contains("AW2524HF");
+        assertThat(mixed.get(3).name()).contains("iPhone 18");
+        assertThat(mixed.subList(0, 24))
+                .extracting(CatalogMerchandising::gear)
+                .contains(
+                        CatalogMerchandising.Gear.CHAIR,
+                        CatalogMerchandising.Gear.TABLE,
+                        CatalogMerchandising.Gear.ACCESSORY);
+    }
+
+    @Test
     @DisplayName("among products with the same number of stores, the newer one ranks higher")
     void newerWinsWhenComparisonsAreEqual() {
         List<CatalogMerchandising.Card> cards = List.of(
@@ -145,6 +212,10 @@ class CatalogMerchandisingTest {
             }
         }
         return indexes;
+    }
+
+    private static GroupedProductDto product(String category, String name) {
+        return card(category, "Brand", 2, name).product();
     }
 
     private static String family(String name) {

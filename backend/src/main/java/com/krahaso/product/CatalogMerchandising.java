@@ -3,9 +3,11 @@ package com.krahaso.product;
 import com.krahaso.product.dto.GroupedProductDto;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +36,19 @@ public final class CatalogMerchandising {
 
     /** How far down the store count a row may reach to avoid a run of lookalikes. */
     static final int STORE_GAP = 2;
+
+    /** Two rows. A gaming category page keeps a chair, a table and accessories in each block. */
+    private static final int GAMING_WINDOW = COLUMNS * 2;
+
+    /** One home page. */
+    private static final int HOME_WINDOW = COLUMNS * 6;
+
+    private static final Pattern CHAIR = Pattern.compile("\\b(?:karrige\\w*|chair\\w*)\\b");
+    private static final Pattern TABLE = Pattern.compile("\\b(?:tavolin\\w*|desks?|gaming\\s+table)\\b");
+    private static final Pattern ACCESSORY = Pattern.compile(
+            "\\b(?:kufje\\w*|headset\\w*|headphone\\w*|tastier\\w*|keyboard\\w*|maus\\w*|mouse\\w*"
+                    + "|mikrofon\\w*|microphone\\w*|webcam\\w*|kontroller\\w*"
+                    + "|controller\\w*|gamepad\\w*|volan\\w*|pedal\\w*|mousepad\\w*|keypad\\w*)\\b");
 
     private static final Pattern MODEL_CODE = Pattern.compile("\\b[a-z]{2,8}\\d{2,}[a-z0-9]*\\b");
     private static final Pattern IPHONE_GENERATION = Pattern.compile("\\biphone\\s*(1\\d)\\b");
@@ -73,7 +88,123 @@ public final class CatalogMerchandising {
         while (!pool.isEmpty()) {
             placed.add(pool.remove(select(pool, placed)));
         }
-        return placed.stream().map(Card::product).toList();
+        return withHomeGamingGear(placed.stream().map(Card::product).toList());
+    }
+
+    /**
+     * A gaming category ordered by savings is mostly monitors. Each two rows
+     * keep a chair, a gaming table and two accessories when the catalog has
+     * them, by swapping those in for later monitors. The first product in the
+     * block stays put unless it is the only monitor left to swap.
+     */
+    public static List<GroupedProductDto> withGamingGear(List<GroupedProductDto> ordered) {
+        return weave(ordered, GAMING_WINDOW, 1, 2, 1, false);
+    }
+
+    /**
+     * Home pages already mix categories. Each page still keeps one gaming chair,
+     * one gaming table and one accessory in a gaming slot, instead of filling
+     * every gaming slot with another monitor.
+     */
+    static List<GroupedProductDto> withHomeGamingGear(List<GroupedProductDto> ordered) {
+        return weave(ordered, HOME_WINDOW, 1, 1, 1, true);
+    }
+
+    private static List<GroupedProductDto> weave(List<GroupedProductDto> items,
+                                                 int window,
+                                                 int chairQuota,
+                                                 int accessoryQuota,
+                                                 int tableQuota,
+                                                 boolean gamingSlotsOnly) {
+        List<GroupedProductDto> result = new ArrayList<>(items);
+        for (int start = 0; start < result.size(); start += window) {
+            int end = Math.min(start + window, result.size());
+            pull(result, start, end, Gear.CHAIR, chairQuota, gamingSlotsOnly);
+            pull(result, start, end, Gear.ACCESSORY, accessoryQuota, gamingSlotsOnly);
+            pull(result, start, end, Gear.TABLE, tableQuota, gamingSlotsOnly);
+        }
+        return result;
+    }
+
+    private static void pull(List<GroupedProductDto> items,
+                             int start,
+                             int end,
+                             Gear wanted,
+                             int quota,
+                             boolean gamingSlotsOnly) {
+        int available = 0;
+        for (int i = start; i < items.size(); i++) {
+            if (gear(items.get(i)) == wanted) {
+                available++;
+            }
+        }
+        int target = Math.min(quota, available);
+        int have = 0;
+        for (int i = start; i < end; i++) {
+            if (gear(items.get(i)) == wanted) {
+                have++;
+            }
+        }
+        while (have < target) {
+            int donor = -1;
+            for (int i = end; i < items.size(); i++) {
+                if (gear(items.get(i)) == wanted) {
+                    donor = i;
+                    break;
+                }
+            }
+            if (donor < 0) {
+                return;
+            }
+            int slot = -1;
+            for (int i = end - 1; i >= start; i--) {
+                if (swappable(items.get(i), gamingSlotsOnly)) {
+                    slot = i;
+                    break;
+                }
+            }
+            if (slot < 0) {
+                return;
+            }
+            Collections.swap(items, slot, donor);
+            have++;
+        }
+    }
+
+    private static boolean swappable(GroupedProductDto item, boolean gamingSlotsOnly) {
+        if (gear(item) != Gear.OTHER) {
+            return false;
+        }
+        if (!gamingSlotsOnly) {
+            return true;
+        }
+        return "gaming".equals(item.categorySlug());
+    }
+
+    enum Gear {
+        CHAIR, TABLE, ACCESSORY, OTHER
+    }
+
+    static Gear gear(GroupedProductDto product) {
+        String name = fold(product.name());
+        if (CHAIR.matcher(name).find()) {
+            return Gear.CHAIR;
+        }
+        if (TABLE.matcher(name).find()) {
+            return Gear.TABLE;
+        }
+        if (ACCESSORY.matcher(name).find()) {
+            return Gear.ACCESSORY;
+        }
+        return Gear.OTHER;
+    }
+
+    private static String fold(String name) {
+        if (name == null || name.isBlank()) {
+            return "";
+        }
+        String lower = name.toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
     }
 
     private static Comparator<Card> relevanceOrder(Instant newest, int newestIphone) {

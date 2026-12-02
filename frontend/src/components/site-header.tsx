@@ -71,7 +71,7 @@ export function SiteHeader() {
               onClick={() => window.dispatchEvent(new Event(SUPPORT_POPUP_EVENT))}
               aria-label={dict.header.supportAria}
               title={dict.header.supportTitle}
-              className="group flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:w-auto sm:gap-1.5 sm:pl-1.5 sm:pr-3 sm:text-xs"
+              className="group flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 md:w-auto md:gap-1.5 md:pl-1.5 md:pr-3 md:text-xs"
               style={{
                 background:
                   "linear-gradient(180deg, rgba(239,68,68,0.28) 0%, rgba(239,68,68,0.16) 100%)",
@@ -85,10 +85,7 @@ export function SiteHeader() {
               >
                 <HeartHandshake className="krahaso-heart-beat h-3 w-3 text-white sm:h-3.5 sm:w-3.5" />
               </span>
-              <span className="hidden leading-none sm:inline">
-                {dict.header.support}
-                <span> {SITE_NAME}</span>
-              </span>
+              <span className="hidden leading-none md:inline">{dict.header.support}</span>
             </button>
             <button
               onClick={toggle}
