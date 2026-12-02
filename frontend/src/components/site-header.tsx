@@ -46,12 +46,12 @@ export function SiteHeader() {
           boxShadow: "0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(11,31,58,0.18)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-1.5 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 px-1.5 py-2.5 sm:gap-4 sm:px-4 sm:py-3 md:gap-6">
             <LocaleLink href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <img
               src={isDark ? "/mailiri-logo-dark-background.svg" : "/mailiri-logo.svg"}
               alt={SITE_NAME}
-              className="h-auto max-h-14 w-auto max-w-[min(10rem,calc(100vw-14.75rem))] sm:max-h-20 sm:max-w-[15rem]"
+              className="h-auto max-h-16 w-auto max-w-[min(11rem,calc(100vw-14.375rem))] sm:max-h-20 sm:max-w-[15rem]"
             />
             <span
               className="hidden self-start rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] sm:inline"
@@ -71,7 +71,7 @@ export function SiteHeader() {
               onClick={() => window.dispatchEvent(new Event(SUPPORT_POPUP_EVENT))}
               aria-label={dict.header.supportAria}
               title={dict.header.supportTitle}
-              className="group flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded-full pl-0.5 pr-1.5 text-[9px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:w-8 sm:gap-0 sm:px-0 sm:text-xs md:w-auto md:gap-1.5 md:pl-1.5 md:pr-3"
+              className="group flex h-8 w-auto shrink-0 items-center justify-center gap-0.5 rounded-full pl-1 pr-1.5 text-[10px] font-bold tracking-tight text-white transition-transform active:scale-[0.97] sm:h-9 sm:w-8 sm:gap-0 sm:px-0 sm:text-xs md:w-auto md:gap-1.5 md:pl-1.5 md:pr-3"
               style={{
                 background:
                   "linear-gradient(180deg, rgba(239,68,68,0.28) 0%, rgba(239,68,68,0.16) 100%)",
@@ -80,17 +80,17 @@ export function SiteHeader() {
               }}
             >
               <span
-                className="flex h-4 w-4 items-center justify-center rounded-full sm:h-6 sm:w-6"
+                className="flex h-[18px] w-[18px] items-center justify-center rounded-full sm:h-6 sm:w-6"
                 style={{ backgroundColor: "#ef4444" }}
               >
-                <HeartHandshake className="krahaso-heart-beat h-2.5 w-2.5 text-white sm:h-3.5 sm:w-3.5" />
+                <HeartHandshake className="krahaso-heart-beat h-3 w-3 text-white sm:h-3.5 sm:w-3.5" />
               </span>
               <span className="whitespace-nowrap leading-none sm:hidden md:inline">{dict.header.support}</span>
             </button>
             <button
               onClick={toggle}
               aria-label={isDark ? dict.header.lightTheme : dict.header.darkTheme}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition-colors sm:h-9 sm:w-9"
+              className="flex h-6 w-6 items-center justify-center rounded-full transition-colors sm:h-9 sm:w-9"
               style={{
                 backgroundColor: "rgba(255,255,255,0.08)",
                 border: "1px solid rgba(255,255,255,0.16)",
@@ -103,9 +103,9 @@ export function SiteHeader() {
               }}
             >
               {isDark ? (
-                <Sun className="h-4 w-4" style={{ color: "var(--deal)" }} />
+                <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" style={{ color: "var(--deal)" }} />
               ) : (
-                <Moon className="h-4 w-4 text-white" />
+                <Moon className="h-3.5 w-3.5 text-white sm:h-4 sm:w-4" />
               )}
             </button>
             <LocaleLink
@@ -116,7 +116,7 @@ export function SiteHeader() {
             </LocaleLink>
             <LocaleLink
               href="/regjistrohu"
-              className="whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm"
+              className="whitespace-nowrap rounded-lg px-1 py-1.5 text-[11px] font-bold transition-colors sm:px-4 sm:py-2 sm:text-sm"
               style={{
                 backgroundColor: "var(--action)",
                 color: "var(--action-foreground)",
