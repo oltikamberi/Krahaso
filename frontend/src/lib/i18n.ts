@@ -132,6 +132,7 @@ type Dictionary = {
     listSubtitle: string;
     emptyTitle: string;
     emptyBody: string;
+    loadMore: string;
   };
   search: {
     title: string;
@@ -295,6 +296,7 @@ const SQ: Dictionary = {
     listSubtitle: "Gjej çmimin më të lirë. Çmimet nga dyqanet në Kosovë, renditur sipas kursimit.",
     emptyTitle: "Nuk u gjet asnjë produkt",
     emptyBody: "Nis backend-in ose provo përsëri më vonë.",
+    loadMore: "Shfaq më shumë produkte",
   },
   search: {
     title: "Rezultatet e kërkimit",
@@ -495,6 +497,7 @@ const EN: Dictionary = {
     listSubtitle: "Find the cheapest price. Offers from stores in Kosovo, ranked by how much you save.",
     emptyTitle: "No products found",
     emptyBody: "Start the backend or try again later.",
+    loadMore: "Show more products",
   },
   search: {
     title: "Search results",
