@@ -164,9 +164,10 @@ public class ProductService {
      */
     private GroupedProductDto toGrouped(List<Product> listings) {
         List<Product> inStock = listings.stream().filter(Product::isInStock).toList();
-        List<Product> offers = ProductMatching.dedupeByProvider(inStock).stream()
-                .sorted(Comparator.comparing(Product::getCurrentPrice))
-                .toList();
+        List<Product> offers = PriceSanity.withoutImplausibleLows(
+                ProductMatching.dedupeByProvider(inStock).stream()
+                        .sorted(Comparator.comparing(Product::getCurrentPrice))
+                        .toList());
         if (offers.isEmpty()) {
             return null;
         }
@@ -396,9 +397,10 @@ public class ProductService {
 
         // Compare in-stock retailers only — OOS offers are omitted entirely
         List<Product> inStockSiblings = siblings.stream().filter(Product::isInStock).toList();
-        List<Product> offerProducts = ProductMatching.dedupeByProvider(inStockSiblings).stream()
-                .sorted(Comparator.comparing(Product::getCurrentPrice))
-                .toList();
+        List<Product> offerProducts = PriceSanity.withoutImplausibleLows(
+                ProductMatching.dedupeByProvider(inStockSiblings).stream()
+                        .sorted(Comparator.comparing(Product::getCurrentPrice))
+                        .toList());
         Product imageSource = pickDisplayProduct(
                 offerProducts.isEmpty() ? List.of(product) : offerProducts,
                 product);

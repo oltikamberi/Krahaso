@@ -112,8 +112,22 @@ export async function upsertProducts(
     }
 
     const row = existing.rows[0];
+    const previousPrice = Number(row.current_price);
+    // A collapsed thousands separator (3,199.90 read as 199.90) is far below
+    // every other store. Keep the stored price instead of publishing it.
+    if (
+      previousPrice >= 50 &&
+      product.price > 0 &&
+      product.price < previousPrice * 0.4
+    ) {
+      console.warn(
+        `Skipping implausible price for "${product.name}": ${previousPrice} -> ${product.price}`,
+      );
+      result.skipped++;
+      continue;
+    }
     const priceChanged =
-      Number(row.current_price) !== product.price ||
+      previousPrice !== product.price ||
       row.in_stock !== product.inStock;
 
     await pool.query(

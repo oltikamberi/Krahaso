@@ -138,22 +138,32 @@ function pageUrl(base: string, page: number): string {
   return `${base.replace(/\/?$/, "/")}page-${page}/`;
 }
 
-/** CS-Cart Unitheme price: 114<sup>90</sup> → 114.90 */
+/**
+ * CS-Cart Unitheme price: euros, an optional thousands separator, then cents in
+ * <sup>. `3,199<sup>90</sup>` is €3199.90. Reading only the digits immediately
+ * before the sup tag turns that into €199.90.
+ */
+export function parse75MallPriceHtml(html: string): number | null {
+  const cleaned = html.replace(/&nbsp;|&#160;/gi, " ").replace(/\u00a0/g, " ");
+  const withSup = cleaned.match(/(\d[\d\s.,]*)\s*<sup>(\d{1,2})<\/sup>/i);
+  if (withSup) {
+    const euros = withSup[1].replace(/[^\d]/g, "");
+    if (!euros) return null;
+    return Number(`${euros}.${withSup[2].padStart(2, "0")}`);
+  }
+  const digits = cleaned.replace(/<[^>]+>/g, "").replace(/[^\d]/g, "");
+  if (digits.length >= 3) return Number(digits) / 100;
+  if (digits.length > 0) return Number(digits);
+  return null;
+}
+
 function parse75MallPrice($card: cheerio.Cheerio<any>): number | null {
   const $price = $card.find(".ty-price").first();
   const html =
     $price.find("span.ty-price-num").last().html() ||
     $price.html() ||
     "";
-  const withSup = html.match(/(\d+)\s*<sup>(\d{1,2})<\/sup>/i);
-  if (withSup) {
-    return Number(`${withSup[1]}.${withSup[2].padStart(2, "0")}`);
-  }
-  // Fallback if text collapsed euros+cents (e.g. "11490")
-  const digits = $price.text().replace(/[^\d]/g, "");
-  if (digits.length >= 3) return Number(digits) / 100;
-  if (digits.length > 0) return Number(digits);
-  return null;
+  return parse75MallPriceHtml(html);
 }
 
 function parseCards($: cheerio.CheerioAPI, categorySlug: string): ScrapedProduct[] {
