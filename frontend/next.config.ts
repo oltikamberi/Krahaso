@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL ?? "https://krahaso-api.onrender.com",
     NEXT_PUBLIC_SITE_URL:
-      process.env.NEXT_PUBLIC_SITE_URL ?? "https://krahasocmimin.com",
+      process.env.NEXT_PUBLIC_SITE_URL ?? "https://mailiri.com",
   },
   turbopack: {
     root: path.dirname(fileURLToPath(import.meta.url)),

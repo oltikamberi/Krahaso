@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { ExternalLink, ImageOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { CategoryNavBar } from "@/components/category-nav-bar";
-import { LocaleLink } from "@/components/locale-link";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice, getProduct } from "@/lib/api";
 import { categorySeo, getDictionary } from "@/lib/i18n";
@@ -102,20 +101,6 @@ export default async function ProductPage({ params }: PageProps) {
       <JsonLd data={productJsonLd(locale, product, offers, `/produkti/${id}`)} />
       <CategoryNavBar className="md:hidden" />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8">
-      <nav aria-label="Breadcrumb" className="font-mono text-sm" style={{ color: "var(--muted-foreground)" }}>
-        <LocaleLink href="/" className="hover:underline" style={{ color: "var(--brand-soft)" }}>
-          {dict.product.home}
-        </LocaleLink>
-        {" / "}
-        <LocaleLink
-          href={`/kategoria/${product.categorySlug}`}
-          className="hover:underline"
-          style={{ color: "var(--brand-soft)" }}
-        >
-          {categoryName}
-        </LocaleLink>
-      </nav>
-
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <div
           className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-white"

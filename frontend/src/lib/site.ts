@@ -4,7 +4,7 @@ export const SITE_NAME = "MaiLiri.com";
 function resolveSiteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (fromEnv) return fromEnv.replace(/\/$/, "");
-  return "https://krahasocmimin.com";
+  return "https://mailiri.com";
 }
 
 export const SITE_URL = resolveSiteUrl();

@@ -39,7 +39,7 @@ services:
       - key: KRAHASO_WEBHOOK_URL
         value: https://krahaso-api.onrender.com/api/webhooks/offers
       - key: KRAHASO_CORS_ALLOWED_ORIGINS
-        value: https://krahasocmimin.com,https://www.krahasocmimin.com,https://krahaso-seven.vercel.app,http://localhost:3000
+        value: https://mailiri.com,https://www.mailiri.com,https://krahasocmimin.com,https://www.krahasocmimin.com,https://krahaso-seven.vercel.app,http://localhost:3000
 
 databases:
   - name: krahaso-db
