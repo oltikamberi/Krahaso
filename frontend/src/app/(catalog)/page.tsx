@@ -6,6 +6,7 @@ import { pickHeroDeals } from "@/lib/deals";
 import { getDictionary } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { productsPerPage } from "@/lib/product-grid";
+import { productPath } from "@/lib/product-path";
 import { buildPageMetadata, itemListJsonLd } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,10 +36,10 @@ export default async function HomePage() {
       <JsonLd
         data={itemListJsonLd(
           locale,
-          deals.map((deal) => ({
-            name: deal.name,
-            path: `/produkti/${deal.offers.find((offer) => offer.inStock)?.id ?? ""}`,
-          })).filter((item) => !item.path.endsWith("/")),
+          deals.flatMap((deal) => {
+            const path = productPath(deal.offers);
+            return path ? [{ name: deal.name, path }] : [];
+          }),
         )}
       />
       <HomeCatalog products={products} />

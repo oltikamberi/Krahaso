@@ -26,10 +26,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,6 +40,13 @@ public class ProductService {
 
     /** Grouped category lists are reused for a minute so tab switches do not regroup the catalog. */
     private static final long GROUPED_CACHE_TTL_MS = 60_000;
+
+    private static final long VOCABULARY_TTL_MS = 10 * 60_000;
+    private static final int SEARCH_PRODUCT_LIMIT = 300;
+    private static final int SEARCH_CARD_LIMIT = 96;
+
+    private volatile Map<String, Integer> vocabulary;
+    private volatile Instant vocabularyExpiresAt = Instant.EPOCH;
 
     private final ProductRepository productRepository;
     private final PriceHistoryRepository priceHistoryRepository;
@@ -345,14 +355,47 @@ public class ProductService {
     }
 
     public List<ProductSummaryDto> search(String query) {
-        return productRepository.search(query).stream()
+        return rankedProducts(query).stream()
                 .map(ProductSummaryDto::from)
                 .toList();
     }
 
     public List<GroupedProductDto> searchGrouped(String query) {
+        ProductSearch.Parsed parsed = parsedQuery(query);
+        if (parsed.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Integer> scores = new HashMap<>();
+        List<Product> ranked = rankedProducts(parsed, scores);
+        if (ranked.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> seen = new HashSet<>();
+        Set<String> expandedKeys = new HashSet<>();
+        List<Product> expanded = new ArrayList<>();
+        for (Product product : ranked) {
+            if (seen.add(product.getId())) {
+                expanded.add(product);
+            }
+            String matchKey = product.getMatchKey();
+            if (matchKey == null || matchKey.isBlank() || matchKey.startsWith("weak ")
+                    || !expandedKeys.add(matchKey)) {
+                continue;
+            }
+            for (Product sibling : productRepository.findByMatchKey(matchKey)) {
+                if (sibling.getCurrentPrice().compareTo(BigDecimal.valueOf(50)) < 0) {
+                    continue;
+                }
+                if (seen.add(sibling.getId())) {
+                    scores.putIfAbsent(sibling.getId(), scores.getOrDefault(product.getId(), 0));
+                    expanded.add(sibling);
+                }
+            }
+        }
+
         Map<String, List<Product>> byKey = new LinkedHashMap<>();
-        for (Product product : productRepository.search(query)) {
+        for (Product product : expanded) {
             String key = product.getMatchKey();
             if (key == null || key.isBlank() || key.startsWith("weak ")) {
                 key = "id:" + product.getId();
@@ -360,18 +403,93 @@ public class ProductService {
             byKey.computeIfAbsent(key, ignored -> new ArrayList<>()).add(product);
         }
         List<GroupedProductDto> grouped = new ArrayList<>();
+        List<Integer> groupScores = new ArrayList<>();
         for (List<Product> bucket : byKey.values()) {
             for (List<Product> cluster : ProductMatching.partitionCompatible(bucket)) {
                 GroupedProductDto card = toGrouped(cluster);
-                if (card == null || card.offerCount() < 2) {
+                if (card == null || card.offerCount() < 1) {
+                    continue;
+                }
+                int best = cluster.stream()
+                        .mapToInt(product -> scores.getOrDefault(product.getId(), 0))
+                        .max()
+                        .orElse(0);
+                if (best <= 0) {
                     continue;
                 }
                 grouped.add(card);
+                groupScores.add(best);
             }
         }
-        return grouped.stream()
-                .sorted(Comparator.comparing(GroupedProductDto::lowestPrice))
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < grouped.size(); i++) {
+            order.add(i);
+        }
+        order.sort(Comparator
+                .comparingInt((Integer i) -> groupScores.get(i)).reversed()
+                .thenComparing(Comparator.comparingInt((Integer i) -> grouped.get(i).offerCount()).reversed())
+                .thenComparing(i -> grouped.get(i).lowestPrice()));
+        List<GroupedProductDto> sorted = new ArrayList<>();
+        for (int i = 0; i < order.size() && sorted.size() < SEARCH_CARD_LIMIT; i++) {
+            sorted.add(grouped.get(order.get(i)));
+        }
+        return sorted;
+    }
+
+    private List<Product> rankedProducts(String query) {
+        return rankedProducts(parsedQuery(query), new HashMap<>());
+    }
+
+    private ProductSearch.Parsed parsedQuery(String query) {
+        return ProductSearch.correct(ProductSearch.parse(query), titleVocabulary());
+    }
+
+    /** Title words for typo correction, rebuilt at most every ten minutes. */
+    private Map<String, Integer> titleVocabulary() {
+        Map<String, Integer> cached = vocabulary;
+        if (cached != null && Instant.now().isBefore(vocabularyExpiresAt)) {
+            return cached;
+        }
+        Map<String, Integer> fresh = productRepository.titleVocabulary();
+        vocabulary = fresh;
+        vocabularyExpiresAt = Instant.now().plusMillis(VOCABULARY_TTL_MS);
+        return fresh;
+    }
+
+    private List<Product> rankedProducts(ProductSearch.Parsed parsed, Map<Long, Integer> scores) {
+        if (parsed.isEmpty()) {
+            return List.of();
+        }
+        List<ProductRepositoryCustom.SearchGroup> groups = parsed.terms().stream()
+                .map(term -> new ProductRepositoryCustom.SearchGroup(
+                        ProductSearch.patterns(term), term.categories()))
                 .toList();
+        List<Long> ids = productRepository.searchCandidateIds(groups, true);
+        if (ids.size() < 12 && groups.size() > 1) {
+            Set<Long> merged = new HashSet<>(ids);
+            merged.addAll(productRepository.searchCandidateIds(groups, false));
+            ids = new ArrayList<>(merged);
+        }
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        List<Product> matched = new ArrayList<>();
+        for (Product product : productRepository.findAllById(ids)) {
+            int score = ProductSearch.score(product.getName(), product.getBrand(),
+                    product.getCategory() == null ? null : product.getCategory().getSlug(), parsed);
+            if (score <= 0) {
+                continue;
+            }
+            scores.put(product.getId(), score);
+            matched.add(product);
+        }
+        matched.sort(Comparator
+                .comparingInt((Product product) -> scores.get(product.getId())).reversed()
+                .thenComparing(Product::getCurrentPrice));
+        if (matched.size() > SEARCH_PRODUCT_LIMIT) {
+            return new ArrayList<>(matched.subList(0, SEARCH_PRODUCT_LIMIT));
+        }
+        return matched;
     }
 
     @Cacheable(value = "productDetail", key = "#id")

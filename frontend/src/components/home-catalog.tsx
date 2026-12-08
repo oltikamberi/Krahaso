@@ -39,17 +39,6 @@ export function HomeCatalog({
       <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
         {page.items.length > 0 ? (
           <>
-            <div className="mb-4 sm:mb-6">
-              <h2
-                className="text-lg font-bold tracking-tight sm:text-xl"
-                style={{ color: "var(--heading)" }}
-              >
-                {dict.home.listTitle}
-              </h2>
-              <p className="mt-0.5 text-xs sm:text-sm" style={{ color: "var(--muted-foreground)" }}>
-                {dict.home.listSubtitle}
-              </p>
-            </div>
             <ProductList initial={page} filters={listFilters} variant="home" />
           </>
         ) : ready ? (

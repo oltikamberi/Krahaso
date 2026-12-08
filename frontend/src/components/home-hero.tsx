@@ -56,12 +56,16 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
           </span>
 
           <h1
-            className="mb-3 max-w-xl text-[1.75rem] font-extrabold leading-[1.1] tracking-tight sm:mb-4 sm:text-5xl md:text-[3.25rem]"
+            className="mb-3 max-w-xl font-extrabold leading-[1.15] tracking-tight text-[clamp(1.35rem,5.8vw,3.25rem)] sm:mb-4"
             style={{ color: "var(--heading)" }}
           >
-            {dict.hero.titleBefore}{" "}
-            <span style={{ color: "var(--warm)" }}>{dict.hero.titleHighlight}</span>{" "}
-            {dict.hero.titleAfter}
+            <span className="block whitespace-nowrap">
+              {dict.hero.titleBefore}{" "}
+              <span style={{ color: "var(--warm)" }}>{dict.hero.titleHighlight}</span>
+            </span>
+            {dict.hero.titleAfter ? (
+              <span className="block">{dict.hero.titleAfter}</span>
+            ) : null}
           </h1>
 
           <p
@@ -88,8 +92,8 @@ export function HomeHero({ deals = [] }: { deals?: GroupedProduct[] }) {
                 placeholder={dict.hero.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent px-2 py-3.5 text-[15px] outline-none placeholder:text-slate-400 sm:px-4 sm:py-4"
-                style={{ color: "var(--foreground)" }}
+                className="min-w-0 flex-1 bg-transparent px-2 py-3.5 text-[15px] text-slate-900 outline-none placeholder:text-slate-400 sm:px-4 sm:py-4"
+                style={{ color: "#0f172a", caretColor: "#0f172a" }}
                 aria-label={dict.hero.searchAria}
               />
               <button

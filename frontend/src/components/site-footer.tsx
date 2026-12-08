@@ -26,6 +26,9 @@ export function SiteFooter() {
           <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
             {dict.footer.blurb}
           </p>
+          <p className="mt-2 text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
+            {dict.footer.coverage}
+          </p>
         </div>
         {dict.footer.columns.map((col) => (
           <div key={col.title}>

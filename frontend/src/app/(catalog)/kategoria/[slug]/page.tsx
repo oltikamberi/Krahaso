@@ -5,6 +5,7 @@ import { getCategories, getProducts } from "@/lib/api";
 import { categorySeo, getDictionary } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { productsPerPage } from "@/lib/product-grid";
+import { productPath } from "@/lib/product-path";
 import { breadcrumbJsonLd, buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 
 interface PageProps {
@@ -94,11 +95,10 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           path: `/kategoria/${slug}`,
           items: (products?.items ?? [])
             .slice(0, 20)
-            .map((product) => ({
-              name: product.name,
-              path: `/produkti/${product.offers.find((offer) => offer.inStock)?.id ?? ""}`,
-            }))
-            .filter((item) => !item.path.endsWith("/")),
+            .flatMap((product) => {
+              const path = productPath(product.offers);
+              return path ? [{ name: product.name, path }] : [];
+            }),
         })}
       />
       <CategoryCatalog

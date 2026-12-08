@@ -9,6 +9,7 @@ import { categorySeo, getDictionary } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
 import { upgradeImageUrl } from "@/lib/image-url";
 import { PriceComparisonStack } from "@/components/price-comparison-stack";
+import { productPath } from "@/lib/product-path";
 import {
   breadcrumbJsonLd,
   buildPageMetadata,
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale,
       title,
       description,
-      path: `/produkti/${id}`,
+      path: productPath(offers, product.id) ?? `/produkti/${id}`,
       images: product.imageUrl ? [product.imageUrl] : undefined,
     });
   } catch {
@@ -85,6 +86,7 @@ export default async function ProductPage({ params }: PageProps) {
   const savings =
     offers.length > 1 ? offers[offers.length - 1].price - cheapest.price : 0;
   const imageUrl = upgradeImageUrl(product.imageUrl, "detail");
+  const canonicalPath = productPath(offers, product.id) ?? `/produkti/${id}`;
 
   const categoryName =
     categorySeo(locale, product.categorySlug)?.name ?? product.categoryName;
@@ -95,10 +97,10 @@ export default async function ProductPage({ params }: PageProps) {
         data={breadcrumbJsonLd(locale, [
           { name: dict.product.home, path: "/" },
           { name: categoryName, path: `/kategoria/${product.categorySlug}` },
-          { name: product.name, path: `/produkti/${id}` },
+          { name: product.name, path: canonicalPath },
         ])}
       />
-      <JsonLd data={productJsonLd(locale, product, offers, `/produkti/${id}`)} />
+      <JsonLd data={productJsonLd(locale, product, offers, canonicalPath)} />
       <CategoryNavBar className="md:hidden" />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8">
       <div className="grid items-start gap-8 lg:grid-cols-2">

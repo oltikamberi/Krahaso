@@ -5,6 +5,7 @@ import { LocaleLink } from "@/components/locale-link";
 import { ImageOff, Heart } from "lucide-react";
 import { formatPrice } from "@/lib/api";
 import { upgradeImageUrl } from "@/lib/image-url";
+import { productId } from "@/lib/product-path";
 import type { GroupedProduct } from "@/lib/types";
 
 /** Prefer CDNs that allow hotlinking; Neptun blocks localhost Referer. */
@@ -40,7 +41,7 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
   const highlightSavings = savings > 5;
   const tinyDifference = offers.length > 1 && savings > 0 && savings <= 5;
   const samePrices = offers.length > 1 && savings === 0;
-  const detailId = lowest?.id;
+  const detailId = productId(product.offers);
   const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
 
   return (

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProductsFresh } from "@/lib/api";
+import { productPath } from "@/lib/product-path";
 import { languageAlternates, localizedUrl } from "@/lib/seo";
 
 const STATIC_PATHS = [
@@ -83,12 +84,10 @@ export default async function sitemap({
     try {
       const products = await getProductsFresh({ size: "100", page: "0", sort: "best" });
       for (const product of products.items) {
-        const offerId =
-          product.offers.find((offer) => offer.inStock)?.id ??
-          product.offers[0]?.id;
-        if (!offerId) continue;
+        const path = productPath(product.offers);
+        if (!path) continue;
         urls.push(
-          ...entry(`/produkti/${offerId}`, {
+          ...entry(path, {
             lastModified: now,
             changeFrequency: "daily",
             priority: 0.7,
@@ -110,12 +109,10 @@ export default async function sitemap({
     });
     const urls: MetadataRoute.Sitemap = [];
     for (const product of products.items) {
-      const offerId =
-        product.offers.find((offer) => offer.inStock)?.id ??
-        product.offers[0]?.id;
-      if (!offerId) continue;
+      const path = productPath(product.offers);
+      if (!path) continue;
       urls.push(
-        ...entry(`/produkti/${offerId}`, {
+        ...entry(path, {
           lastModified: now,
           changeFrequency: "daily",
           priority: 0.7,

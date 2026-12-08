@@ -99,6 +99,7 @@ type Dictionary = {
   };
   footer: {
     blurb: string;
+    coverage: string;
     copyright: string;
     madeIn: string;
     language: string;
@@ -128,8 +129,6 @@ type Dictionary = {
     steps: string[];
   };
   home: {
-    listTitle: string;
-    listSubtitle: string;
     emptyTitle: string;
     emptyBody: string;
     loadMore: string;
@@ -244,6 +243,8 @@ const SQ: Dictionary = {
   footer: {
     blurb:
       "Krahaso çmimet dhe gjej çmimin më të lirë nga dyqanet online në Kosovë. Disa dyqane dërgojnë edhe në Shqipëri.",
+    coverage:
+      "Krahasojmë çmimet e telefonave, laptopëve, televizorëve, pajisjeve shtëpiake dhe produkteve gaming nga Foleja, Gjirafa50, Neptun, Startech24, Aztech, Buton dhe 75Mall.",
     copyright: `© 2026 ${SITE_NAME}. Të gjitha të drejtat e rezervuara.`,
     madeIn: "Bërë me krenari në Kosovë",
     language: "Gjuha",
@@ -285,15 +286,13 @@ const SQ: Dictionary = {
   },
   stats: {
     aria: "Si funksionon",
-    badge: "Krahaso çmimet",
-    headingBefore: "Gjej",
-    headingHighlight: "çmimin",
-    headingAfter: "më të lirë në Kosovë",
+    badge: "MaiLiri ta gjan ma lire",
+    headingBefore: "Platforma",
+    headingHighlight: "nr1",
+    headingAfter: "në Kosovë për gjetjen e çmimeve më të lira në produkte.",
     steps: ["Shiko", "Krahaso", "Kurse", "Përfito"],
   },
   home: {
-    listTitle: "Krahaso produktet",
-    listSubtitle: "Gjej çmimin më të lirë. Çmimet nga dyqanet në Kosovë, renditur sipas kursimit.",
     emptyTitle: "Nuk u gjet asnjë produkt",
     emptyBody: "Nis backend-in ose provo përsëri më vonë.",
     loadMore: "Shfaq më shumë produkte",
@@ -445,6 +444,8 @@ const EN: Dictionary = {
   footer: {
     blurb:
       "Compare prices and find the cheapest offer from online stores in Kosovo. Some shops also ship to Albania.",
+    coverage:
+      "We compare prices on phones, laptops, TVs, home appliances and gaming gear from Foleja, Gjirafa50, Neptun, Startech24, Aztech, Buton and 75Mall.",
     copyright: `© 2026 ${SITE_NAME}. All rights reserved.`,
     madeIn: "Made with pride in Kosovo",
     language: "Language",
@@ -486,15 +487,13 @@ const EN: Dictionary = {
   },
   stats: {
     aria: "How it works",
-    badge: "Compare prices",
-    headingBefore: "Find",
-    headingHighlight: "the cheapest",
-    headingAfter: "price in Kosovo",
+    badge: "MaiLiri finds it cheaper",
+    headingBefore: "The",
+    headingHighlight: "#1",
+    headingAfter: "platform in Kosovo for finding the cheapest prices on products.",
     steps: ["Look", "Compare", "Save", "Benefit"],
   },
   home: {
-    listTitle: "Compare products",
-    listSubtitle: "Find the cheapest price. Offers from stores in Kosovo, ranked by how much you save.",
     emptyTitle: "No products found",
     emptyBody: "Start the backend or try again later.",
     loadMore: "Show more products",

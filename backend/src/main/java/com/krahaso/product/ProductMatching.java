@@ -78,9 +78,12 @@ final class ProductMatching {
             }
             if (product.isInStock() && !existing.isInStock()) {
                 byProvider.put(slug, product);
-            } else if (product.isInStock() == existing.isInStock()
-                    && product.getCurrentPrice().compareTo(existing.getCurrentPrice()) < 0) {
-                byProvider.put(slug, product);
+            } else if (product.isInStock() == existing.isInStock()) {
+                int byPrice = product.getCurrentPrice().compareTo(existing.getCurrentPrice());
+                // Equal prices break on id so list cards and product pages keep the same listing
+                if (byPrice < 0 || (byPrice == 0 && product.getId() < existing.getId())) {
+                    byProvider.put(slug, product);
+                }
             }
         }
         return new ArrayList<>(byProvider.values());

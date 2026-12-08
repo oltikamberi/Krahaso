@@ -7,6 +7,7 @@ import { useLocale } from "@/components/locale-link";
 import { formatPrice } from "@/lib/api";
 import { withLocale } from "@/lib/i18n";
 import { upgradeImageUrl } from "@/lib/image-url";
+import { productPath } from "@/lib/product-path";
 import type { GroupedProduct } from "@/lib/types";
 
 const IMAGE_PRIORITY: Record<string, number> = {
@@ -51,7 +52,7 @@ function toSlides(deals: GroupedProduct[], locale: "sq" | "en"): FramerCarouselI
         id: product.matchKey,
         url: imageUrl,
         title: product.name,
-        href: withLocale(locale, `/produkti/${lowest.id}`),
+        href: withLocale(locale, productPath(product.offers) ?? `/produkti/${lowest.id}`),
         subtitle: formatPrice(product.lowestPrice, product.currency),
         badge: `${locale === "en" ? "Save" : "Kurseni"} ${formatPrice(savings, product.currency)}`,
       },
