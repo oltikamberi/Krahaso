@@ -505,9 +505,11 @@ public class ProductService {
         if (matchKey == null || matchKey.isBlank() || matchKey.startsWith("weak ")) {
             siblings = List.of(product);
         } else {
-            siblings = productRepository.findByMatchKey(matchKey).stream()
-                    .filter(s -> ProductMatching.compatible(product, s))
-                    .toList();
+            // Same clustering as list cards: every listing shown must agree with every other one
+            siblings = ProductMatching.partitionCompatible(productRepository.findByMatchKey(matchKey)).stream()
+                    .filter(cluster -> cluster.stream().anyMatch(s -> s.getId().equals(product.getId())))
+                    .findFirst()
+                    .orElse(List.of(product));
         }
         if (siblings.isEmpty()) {
             siblings = List.of(product);

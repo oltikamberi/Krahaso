@@ -90,6 +90,17 @@ public final class ProductIdentity {
 
     private static final Set<String> LINE_VARIANTS = Set.of("slim", "2in1");
 
+    private static final String NUMBERED_LINES = String.join("|", LINE_WORDS.stream()
+            .filter(word -> !PHONE_SERIES.contains(word))
+            .sorted()
+            .toList());
+
+    /** "Yoga 7", "Legion5", "Slim 3": the series number separates sibling lines. */
+    private static final Pattern LINE_NUMBER = Pattern.compile(
+            "\\b(" + NUMBERED_LINES + ")\\s*(\\d{1,2})\\b");
+    private static final Pattern LINE_NUMBER_TOKEN = Pattern.compile(
+            "(?:" + NUMBERED_LINES + ")\\d{1,2}");
+
     private static final Set<String> VARIANTS;
 
     static {
@@ -128,13 +139,19 @@ public final class ProductIdentity {
     private static final Pattern GPU_IRIS = Pattern.compile("\\biris\\s*x[e]?\\b");
     private static final Pattern GPU_UHD = Pattern.compile("\\buhd\\b");
     private static final Pattern GPU_VRAM = Pattern.compile(
-            "\\b(?:rtx|gtx|rx)\\s*\\d{3,4}[a-z]*\\s*(?:ti|super)?\\s*(\\d{1,2})\\s*gb\\b");
+            "\\b(?:rtx|gtx|rx)\\s*\\d{3,4}[a-z]*\\s*(?:ti|super)?\\s*(2|3|4|6|8|10|12|16|20|24)\\s*gb\\b(?!\\s*/)");
     private static final Pattern CPU_ULTRA = Pattern.compile(
             "\\b(?:intel\\s+)?(?:core\\s+)?ultra\\s*([579])\\s*[- ]?(\\d{3}[a-z]?)\\b");
     private static final Pattern CPU_I = Pattern.compile(
             "\\b(?:intel\\s+)?(?:core\\s+)?i\\s*([3579])\\s*[- ]?(\\d{4,5}[a-z]{0,2})\\b");
     private static final Pattern CPU_CORE_N = Pattern.compile(
             "\\b(?:intel\\s+)?core\\s*([3-9])\\s*[- ](\\d{2,4}[a-z])\\b");
+    private static final Pattern CPU_RYZEN_AI = Pattern.compile(
+            "\\bryzen\\s*ai\\s*([3579])\\s*(?:pro\\s*)?(hx\\s*)?(\\d{3})\\b");
+    private static final Pattern CPU_RYZEN_AI_FLIP = Pattern.compile(
+            "\\bryzen\\s*([3579])\\s*ai\\s*(hx\\s*)?(\\d{3})\\b");
+    private static final Pattern CPU_RYZEN_AI_FAM = Pattern.compile(
+            "\\bryzen\\s*(?:ai\\s*([3579])|([3579])\\s*ai)\\b");
     private static final Pattern CPU_RYZEN_FULL = Pattern.compile(
             "\\bryzen\\s*([3579])\\s*(?:ai\\s*)?(\\d{4}[a-z]{0,2})\\b");
     private static final Pattern CPU_R_COMPACT = Pattern.compile(
@@ -218,9 +235,11 @@ public final class ProductIdentity {
         if (other == null) {
             return true;
         }
+        // A shared model code may still span product lines (Lenovo 14AGP11 is a Yoga 7
+        // 2-in-1, an IdeaPad 5 2-in-1 and a Yoga Slim 7), so the line is always checked.
         boolean sameOem = oemModelsAgree(values.get(MODEL), other.values.get(MODEL));
         for (String key : IDENTITY_KEYS) {
-            if (sameOem && (FAMILY.equals(key) || SCREEN.equals(key) || HZ.equals(key))) {
+            if (sameOem && (SCREEN.equals(key) || HZ.equals(key))) {
                 continue;
             }
             String left = values.get(key);
@@ -303,21 +322,25 @@ public final class ProductIdentity {
         }
 
         Matcher ram = LABELED_RAM.matcher(working);
-        if (!ram.find()) {
+        boolean ramFound = ram.find();
+        if (!ramFound) {
             ram = LABELED_RAM_FLIP.matcher(working);
+            ramFound = ram.find();
         }
-        if (ram.find() && !out.containsKey(RAM)) {
+        if (ramFound && !out.containsKey(RAM)) {
             out.put(RAM, toGb(Integer.parseInt(ram.group(1)), ram.group(2)) + "gb");
-            working = ram.replaceFirst(" ");
+            working = working.substring(0, ram.start()) + " " + working.substring(ram.end());
         }
 
         Matcher storage = LABELED_STORAGE.matcher(working);
-        if (!storage.find()) {
+        boolean storageFound = storage.find();
+        if (!storageFound) {
             storage = STORAGE_FLIP.matcher(working);
+            storageFound = storage.find();
         }
-        if (storage.find() && !out.containsKey(STORAGE)) {
+        if (storageFound && !out.containsKey(STORAGE)) {
             out.put(STORAGE, toGb(Integer.parseInt(storage.group(1)), storage.group(2)) + "gb");
-            working = storage.replaceFirst(" ");
+            working = working.substring(0, storage.start()) + " " + working.substring(storage.end());
         }
 
         if (out.containsKey(RAM) && out.containsKey(STORAGE)) {
@@ -386,6 +409,16 @@ public final class ProductIdentity {
         if (i.find()) {
             return "i" + i.group(1) + i.group(2);
         }
+        for (Pattern pattern : List.of(CPU_RYZEN_AI, CPU_RYZEN_AI_FLIP)) {
+            Matcher ai = pattern.matcher(text);
+            if (ai.find()) {
+                return "ryzenai" + ai.group(1) + ai.group(3);
+            }
+        }
+        Matcher aiFamily = CPU_RYZEN_AI_FAM.matcher(text);
+        if (aiFamily.find()) {
+            return "ryzenai" + (aiFamily.group(1) != null ? aiFamily.group(1) : aiFamily.group(2));
+        }
         Matcher ryzen = CPU_RYZEN_FULL.matcher(text);
         if (ryzen.find()) {
             return "ryzen" + ryzen.group(1) + ryzen.group(2);
@@ -413,6 +446,9 @@ public final class ProductIdentity {
         String stripped = CPU_ULTRA.matcher(text).replaceAll(" ");
         stripped = CPU_CORE_N.matcher(stripped).replaceAll(" ");
         stripped = CPU_I.matcher(stripped).replaceAll(" ");
+        stripped = CPU_RYZEN_AI.matcher(stripped).replaceAll(" ");
+        stripped = CPU_RYZEN_AI_FLIP.matcher(stripped).replaceAll(" ");
+        stripped = CPU_RYZEN_AI_FAM.matcher(stripped).replaceAll(" ");
         stripped = CPU_RYZEN_FULL.matcher(stripped).replaceAll(" ");
         stripped = CPU_RYZEN_FAM.matcher(stripped).replaceAll(" ");
         stripped = CPU_APPLE_M.matcher(stripped).replaceAll(" ");
@@ -424,7 +460,7 @@ public final class ProductIdentity {
         Matcher matcher = OEM_TOKEN.matcher(text.replace('-', ' '));
         while (matcher.find()) {
             String token = matcher.group();
-            if (isCpuShaped(token) || token.equals(cpu)) {
+            if (isCpuShaped(token) || token.equals(cpu) || LINE_NUMBER_TOKEN.matcher(token).matches()) {
                 continue;
             }
             if (token.matches("\\d+gb") || token.matches("\\d+tb") || token.matches("\\d+hz")) {
@@ -440,8 +476,9 @@ public final class ProductIdentity {
     private static String familyTokens(String text, Map<String, String> identity) {
         String cleaned = text
                 .replaceAll("\\d+(?:[.,]\\d)?\\s*(?:gb|tb|hz|inch|inc|cm|kg|w)\\b", " ")
-                .replaceAll("2\\s*-\\s*in\\s*-\\s*1", "2in1")
+                .replaceAll("\\b2\\s*[-\\u2010\\u2011\\u2013]?\\s*(?:in|ne)\\s*[-\\u2010\\u2011\\u2013]?\\s*1\\b", "2in1")
                 .replaceAll("[^a-z0-9]+", " ");
+        cleaned = LINE_NUMBER.matcher(cleaned).replaceAll("$1 $1$2");
         Set<String> tokens = new LinkedHashSet<>();
         String[] words = cleaned.split("\\s+");
         boolean phone = false;
@@ -471,7 +508,8 @@ public final class ProductIdentity {
                 tokens.add(raw);
                 continue;
             }
-            if (LINE_WORDS.contains(raw) || GENERATION.contains(raw) || raw.matches("v\\d{2}")) {
+            if (LINE_WORDS.contains(raw) || GENERATION.contains(raw) || raw.matches("v\\d{2}")
+                    || LINE_NUMBER_TOKEN.matcher(raw).matches()) {
                 tokens.add(raw);
                 continue;
             }

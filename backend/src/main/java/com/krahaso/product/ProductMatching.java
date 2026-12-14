@@ -1,6 +1,7 @@
 package com.krahaso.product;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,14 @@ final class ProductMatching {
     }
 
     static List<List<Product>> partitionCompatible(List<Product> listings) {
+        // Fixed order so list cards, search and product pages build the same clusters
+        List<Product> ordered = listings.stream()
+                .sorted(Comparator.comparing(Product::getCurrentPrice,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Product::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
         List<List<Product>> clusters = new ArrayList<>();
-        for (Product candidate : listings) {
+        for (Product candidate : ordered) {
             boolean placed = false;
             for (List<Product> cluster : clusters) {
                 if (compatibleWithCluster(candidate, cluster)) {

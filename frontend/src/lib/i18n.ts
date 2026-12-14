@@ -279,7 +279,7 @@ const SQ: Dictionary = {
     titleAfter: "në Kosovë",
     subtitle:
       "Kërko produktin tënd, shiko ofertat dhe merre me çmimin më të ulët.",
-    searchPlaceholder: "Kërko iPhone, laptop, televizor…",
+    searchPlaceholder: "Kërko produkte",
     searchAria: "Kërko produkte",
     search: "Kërko",
     bullets: ["Falas, pa regjistrim", "Vetëm produkte në stok", "Dyqane të verifikuara"],

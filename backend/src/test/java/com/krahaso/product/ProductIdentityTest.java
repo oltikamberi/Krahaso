@@ -87,6 +87,71 @@ class ProductIdentityTest {
         }
 
         @Test
+        @DisplayName("Yoga 7 2-in-1 14AGP11 is not an IdeaPad 5 2-in-1 14AGP11")
+        void sharedLenovoCodeDoesNotMergeLines() {
+            assertThat(match(
+                    "Laptopi Lenovo Yoga 7 2-in-1 14AGP11, Ryzen AI 5 430, 16GB, 512GB SSD, OLED, Touch, W11, i kalt",
+                    "LAPTOP LENOVO IDEAPAD 5 2-IN-1 14AGP11 RYZEN AI 7 445 16GB/512GB SSD"
+            )).isFalse();
+            assertThat(match(
+                    "LAPTOP LENOVO YOGA 7 2-IN-1 14AGP11 AMD RYZEN AI 7 445 32GB/1TB SSD",
+                    "Laptop Lenovo IdeaPad 5 2‑in‑1 14AGP11, 14\", AMD Ryzen 7 AI 445, 32GB RAM, 1TB SSD, AMD Radeon"
+            )).isFalse();
+        }
+
+        @Test
+        @DisplayName("Yoga 7 2-in-1 is not a Yoga Slim 7 on the same code")
+        void yogaSlimIsNotYogaConvertible() {
+            assertThat(match(
+                    "Laptopi Lenovo Yoga 7 2-in-1 14AGP11, Ryzen AI 5 430, 16GB, 512GB SSD",
+                    "Laptop Lenovo Yoga Slim 7 14AGP11, 14\", AMD Ryzen AI 5 430, 16GB RAM, 512GB SSD, blu"
+            )).isFalse();
+        }
+
+        @Test
+        @DisplayName("Legion 7 16AGP11 is not a Yoga 7 16AGP11 or a Legion 5")
+        void legionLinesMustAgree() {
+            assertThat(match(
+                    "Laptop gaming Lenovo Legion 7 16AGP11, 16\", AMD Ryzen AI 7 450, 32GB RAM, 1TB SSD, RTX 5060",
+                    "Laptop Lenovo Yoga 7 2in1 16AGP11, 16\", AMD Ryzen AI 7 450, 32GB RAM, 1TB SSD"
+            )).isFalse();
+            assertThat(match(
+                    "Laptop gaming Lenovo Legion 7 16AGP11, AMD Ryzen AI 7 450, 32GB RAM, 1TB SSD, RTX 5060",
+                    "Laptop gaming Lenovo Legion 5 16AGP11, AMD Ryzen AI 7 450, 32GB RAM, 1TB SSD, RTX 5060"
+            )).isFalse();
+        }
+
+        @Test
+        @DisplayName("Ryzen AI chips are read, and different SKUs never match")
+        void ryzenAiSkuMustAgree() {
+            assertThat(specs("Laptop Lenovo Yoga 7 2-in-1 14AGP11, Ryzen AI 5 430, 16GB, 512GB SSD").get("cpu"))
+                    .isEqualTo("ryzenai5430");
+            assertThat(specs("Lenovo Legion 7 16AGP11 Ryzen AI 9 HX 470 16\" 32GB").get("cpu"))
+                    .isEqualTo("ryzenai9470");
+            assertThat(match(
+                    "LAPTOP LENOVO IDEAPAD 5 2-IN-1 14AGP11 RYZEN AI 5 430 16GB/512GB SSD",
+                    "LAPTOP LENOVO IDEAPAD 5 2-IN-1 14AGP11 RYZEN AI 7 445 16GB/512GB SSD"
+            )).isFalse();
+        }
+
+        @Test
+        @DisplayName("the same Lenovo machine still matches across stores")
+        void sameLenovoStillMatches() {
+            assertThat(match(
+                    "Laptopi Lenovo Legion 5 15AGP11, Ryzen AI 7 450, 16GB, 512GB SSD, RTX 5060, 15.3\" OLED 165Hz, i",
+                    "Laptop gaming Lenovo Legion 5 15AGP11, AMD Ryzen AI 7 450, 16GB RAM, 512GB SSD, RTX 5060"
+            )).isTrue();
+            assertThat(match(
+                    "Laptop Lenovo IdeaPad 5 2-in-1 14IAL10, 14\", Intel Ultra 7 255U, 16GB RAM, 512GB SSD",
+                    "LAPTOP LENOVO IDEAPAD 5 2-IN-1 14IAL10 INTEL ULTRA 7 255U 16GB/512GB SSD"
+            )).isTrue();
+            assertThat(match(
+                    "Laptop Lenovo Legion5 15AGP11, 15.3\", AMD Ryzen AI9 465, 32GB RAM, 1TB SSD",
+                    "LAPTOP LENOVO LEGION 5 15AGP11 AMD RYZEN AI 9 465 RTX 5060 32GB/1TB SSD"
+            )).isTrue();
+        }
+
+        @Test
         @DisplayName("GPU VRAM is not treated as system RAM")
         void gpuVramIsNotRam() {
             Map<String, String> specs = specs(
