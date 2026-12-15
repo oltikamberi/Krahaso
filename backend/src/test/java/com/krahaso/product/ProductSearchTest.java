@@ -109,10 +109,29 @@ class ProductSearchTest {
     }
 
     @Test
-    @DisplayName("fshese robot keeps both words instead of becoming any vacuum")
+    @DisplayName("fshese robotike finds FSHESE ROBOT titles, not stick vacuums or plain vacuums")
     void robotVacuum() {
-        assertThat(score("FSHESE ROBOT ROWENTA X-PLORER SERIE 85", "pajisje-shtepiake", "fshese robot"))
-                .isGreaterThan(score("THITHESE ELEKTRIKE SAMSUNG VCC4135S37", "pajisje-shtepiake", "fshese robot"));
+        assertThat(ProductSearch.tokens("fshese robotike")).containsExactly("fsheserobot");
+        assertThat(ProductSearch.tokens("fshise robot")).containsExactly("fsheserobot");
+        assertThat(score("FSHESE ROBOT ROWENTA X-PLORER SERIE 85", "pajisje-shtepiake", "fshese robotike"))
+                .isGreaterThan(0);
+        assertThat(score("Fshesë robotike Sencor SRV 1550WH, e Bardhë", "pajisje-shtepiake", "fshese robotike"))
+                .isGreaterThan(0);
+        assertThat(score("FSHESE ROBOT ROBOROCK Q7BF WHITE", "pajisje-shtepiake", "fshese robotike"))
+                .isGreaterThan(score("THITHESE ELEKTRIKE SAMSUNG VCC4135S37", "pajisje-shtepiake",
+                        "fshese robotike"));
+        assertThat(score("FSHESE ROBOT ROWENTA X-PLORER SERIE 85", "pajisje-shtepiake", "fshese robotike"))
+                .isGreaterThan(score(
+                        "Fshesë robotike Bosch / Unlimited 7 BBS711W / Cordless Stick Vacuum",
+                        "pajisje-shtepiake", "fshese robotike"));
+    }
+
+    @Test
+    @DisplayName("Albanian endings stem so robotike matches robot in a title")
+    void stemsAlbanianEndings() {
+        assertThat(ProductSearch.patterns("robotike")).anyMatch(p -> p.contains("robot"));
+        assertThat(score("FSHESE ROBOT ROWENTA", "pajisje-shtepiake", "robotike")).isGreaterThan(0);
+        assertThat(score("Fshesë elektrike Rowenta", "pajisje-shtepiake", "fshesen")).isGreaterThan(0);
     }
 
     @Test

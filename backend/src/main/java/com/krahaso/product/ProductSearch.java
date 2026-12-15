@@ -47,7 +47,8 @@ final class ProductSearch {
             "powerbank", "cante", "bag", "shpinore", "docking", "dock", "aksesor", "aksesore",
             "accessory", "accessories", "mbushes", "filter", "filtra", "qese", "pjese",
             "rezerve", "kompatibil", "compatible", "remote", "telekomande", "lente",
-            "zevendesues", "zevendesuese", "replacement", "jastek", "jasteke", "lecke"
+            "zevendesues", "zevendesuese", "replacement", "jastek", "jasteke", "lecke",
+            "brushe", "brush", "thase", "mop", "pad"
     );
 
     /**
@@ -58,7 +59,8 @@ final class ProductSearch {
             "tastiere", "tastier", "tastatur", "maus", "mouse", "mousepad", "webcam", "webkamera",
             "kamere", "cante", "karikues", "kellef", "mbrojtese", "xham", "mbajtese", "loje",
             "loja", "videoloje", "game", "kontroller", "set", "kabllo", "adapter", "stacion",
-            "timon", "timoni", "pedale", "kokpit", "mbulese", "unaze"
+            "timon", "timoni", "pedale", "kokpit", "mbulese", "unaze",
+            "brushe", "brush", "thase", "lecke", "aksesore", "filter"
     );
 
     /** Concepts that name a device rather than a peripheral. */
@@ -77,6 +79,23 @@ final class ProductSearch {
     /** Desk and office phones show after smartphones unless asked for. */
     private static final Set<String> NICHE_WORDS = Set.of(
             "ip", "dect", "voip", "sip", "interfon", "fiks", "fiksi", "pa tel", "stacion", "baze"
+    );
+
+    /**
+     * Stick / upright vacuums that stores sometimes mislabel as "robotike".
+     * When the shopper asked for a robot vacuum these rank after the real ones.
+     */
+    private static final Set<String> STICK_VACUUM_WORDS = Set.of(
+            "stick", "cordless", "unlimited", "vertikale", "vertikal", "handstick",
+            "bbs711", "bbs", "bbh3", "bcs", "xc3031", "xc3133", "xc7057", "xc8057"
+    );
+
+    /**
+     * Albanian endings shoppers add that stores drop: robotike→robot, fshesen→fshese.
+     * Longest first so "ike" wins over "ik".
+     */
+    private static final List<String> WORD_ENDINGS = List.of(
+            "ike", "ika", "eve", "ave", "esh", "en", "et", "at", "ja", "in", "it", "ik", "es", "ve"
     );
 
     private static final Pattern LETTERS_THEN_DIGITS = Pattern.compile("([a-z]+)(\\d+)");
@@ -122,9 +141,15 @@ final class ProductSearch {
                 "pjatalarese", "larese enesh", "makine enesh");
         concept("dryer", List.of("rrobatharese", "tharese rrobash"), List.of(),
                 "rrobatharese", "susilica", "susilic", "sushilica", "tharese rrobash");
+        concept("robotvacuum", List.of("fshese robot", "robot vacuum", "robotike", "roborock"),
+                List.of(),
+                "fshese robot", "fshese robotike", "fshes robot", "fshes robotike",
+                "fshise robot", "fshise robotike", "fshesa robot", "fshesa robotike",
+                "thithese robot", "thithese robotike", "robot vacuum", "robotike", "robotik",
+                "roborock", "fsheserobot", "robotvacuum", "usisivac robot");
         concept("vacuum", List.of("fshese", "thithese", "vacuum"), List.of(),
-                "fshese", "fshesa", "fshes", "fshesen", "usisivac", "usisivaq", "usisavac", "usisvac",
-                "usisivaci", "thithese", "vacuum", "aspirapolvere");
+                "fshese", "fshesa", "fshes", "fshesen", "fshise", "fshisa", "usisivac", "usisivaq",
+                "usisavac", "usisvac", "usisivaci", "thithese", "vacuum", "aspirapolvere");
         concept("hood", List.of("aspirator"), List.of(),
                 "aspirator", "aspiratori", "napa", "nape");
         concept("stove", List.of("shporet", "furre", "sobe gatimi", "pllake gatimi", "pllake induksioni"),
@@ -371,10 +396,29 @@ final class ProductSearch {
         if (parsed.wantsDevice() && !parsed.wantsAccessory() && opensWithAddon(title, parsed)) {
             score -= 30;
         }
+        if (wantsRobotVacuum(parsed) && containsAny(title, STICK_VACUUM_WORDS)) {
+            // Stores sometimes put "robotike" on a stick vacuum; keep real robots first
+            score -= 45;
+        }
         if (!anyInTitle) {
             score -= 5;
         }
         return Math.max(score, 1);
+    }
+
+    private static boolean wantsRobotVacuum(Parsed parsed) {
+        if (parsed.phrase().contains("fsheserobot") || parsed.phrase().contains("robotvacuum")) {
+            return true;
+        }
+        for (Term term : parsed.terms()) {
+            for (String spelling : term.spellings()) {
+                if (spelling.contains("fshese robot") || spelling.equals("robotike")
+                        || spelling.equals("roborock") || spelling.equals("robot vacuum")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static int termPoints(String title, String categorySlug, Term term) {
@@ -457,9 +501,12 @@ final class ProductSearch {
         return title.contains(" " + spelling);
     }
 
-    /** "gen3" -> "gen 3", "256gb" -> "256 gb", so either store spelling matches. */
+    /**
+     * "gen3" → "gen 3", "256gb" → "256 gb", and Albanian endings shoppers type
+     * that stores drop: "robotike" → "robot", "fshesen" → "fshes".
+     */
     private static List<String> variants(String spelling) {
-        List<String> variants = new ArrayList<>(2);
+        List<String> variants = new ArrayList<>(4);
         variants.add(spelling);
         Matcher letters = LETTERS_THEN_DIGITS.matcher(spelling);
         if (letters.matches()) {
@@ -468,6 +515,17 @@ final class ProductSearch {
         Matcher digits = DIGITS_THEN_LETTERS.matcher(spelling);
         if (digits.matches()) {
             variants.add(digits.group(1) + " " + digits.group(2));
+        }
+        if (!hasDigit(spelling) && !spelling.contains(" ")) {
+            for (String ending : WORD_ENDINGS) {
+                if (spelling.length() - ending.length() >= 4 && spelling.endsWith(ending)) {
+                    String stem = spelling.substring(0, spelling.length() - ending.length());
+                    if (!variants.contains(stem)) {
+                        variants.add(stem);
+                    }
+                    break;
+                }
+            }
         }
         return variants;
     }
@@ -588,6 +646,13 @@ final class ProductSearch {
         phrases.put(Pattern.compile("\\bi ?phone\\b"), "iphone");
         phrases.put(Pattern.compile("\\bmac ?book\\b"), "macbook");
         phrases.put(Pattern.compile("\\bair ?pods\\b"), "airpods");
+        // "fshese robotike" / "fshise robot" → one term; titles usually say "FSHESE ROBOT"
+        phrases.put(Pattern.compile(
+                "\\bfsh[ei]s\\w* roboti?k?\\w*\\b"), "fsheserobot");
+        phrases.put(Pattern.compile(
+                "\\b(thithe|usisivac|usisivaq|usisavac)\\w* roboti?k?\\w*\\b"), "fsheserobot");
+        phrases.put(Pattern.compile("\\brobot ?vacuum\\b"), "fsheserobot");
+        phrases.put(Pattern.compile("\\brobotik[ae]?\\b"), "fsheserobot");
         return phrases;
     }
 
