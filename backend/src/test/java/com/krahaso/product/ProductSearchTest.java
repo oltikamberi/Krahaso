@@ -44,6 +44,18 @@ class ProductSearchTest {
     }
 
     @Test
+    @DisplayName("one blade finds the Philips OneBlade, not Xbox One games or a OneUp mop")
+    void oneBladeIsOneProduct() {
+        assertThat(score("Brisk Philips OneBlade Pro 360 QP6551/15", "pajisje-shtepiake", "one blade"))
+                .isGreaterThan(0);
+        assertThat(score("Philips One Blade QP2724/20", "pajisje-shtepiake", "one blade"))
+                .isGreaterThan(0);
+        assertThat(score("Lojë XBOX One Monster Hunter Stories, RPG aventurë", "gaming", "one blade")).isZero();
+        assertThat(score("Fshesë elektrike Philips 5000 Series OneUp (XV5113/01) – blu",
+                "pajisje-shtepiake", "one blade")).isZero();
+    }
+
+    @Test
     @DisplayName("shtepiz means a gaming desktop, not a home chair or a laptop")
     void shtepizMeansGamingDesktop() {
         assertThat(score("PC Gaming Asus ROG G700, Intel Core Ultra 7, RTX 5080", "gaming", "shtepiz"))

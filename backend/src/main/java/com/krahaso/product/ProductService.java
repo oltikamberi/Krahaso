@@ -407,7 +407,8 @@ public class ProductService {
         for (List<Product> bucket : byKey.values()) {
             for (List<Product> cluster : ProductMatching.partitionCompatible(bucket)) {
                 GroupedProductDto card = toGrouped(cluster);
-                if (card == null || card.offerCount() < 1) {
+                // Same rule as the catalog: a card needs two in-stock stores to compare
+                if (card == null || card.offerCount() < 2) {
                     continue;
                 }
                 int best = cluster.stream()

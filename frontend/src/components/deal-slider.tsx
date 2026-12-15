@@ -7,7 +7,7 @@ import { useLocale } from "@/components/locale-link";
 import { formatPrice } from "@/lib/api";
 import { withLocale } from "@/lib/i18n";
 import { upgradeImageUrl } from "@/lib/image-url";
-import { productPath } from "@/lib/product-path";
+import { isComparable, productPath } from "@/lib/product-path";
 import type { GroupedProduct } from "@/lib/types";
 
 const IMAGE_PRIORITY: Record<string, number> = {
@@ -44,7 +44,7 @@ function toSlides(deals: GroupedProduct[], locale: "sq" | "en"): FramerCarouselI
   return deals.flatMap((product) => {
     const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
     const lowest = stockOffers(product)[0];
-    if (!imageUrl || !lowest) return [];
+    if (!imageUrl || !lowest || !isComparable(product.offers)) return [];
 
     const savings = savingsFor(product);
     return [

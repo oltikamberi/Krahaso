@@ -5,7 +5,7 @@ import { LocaleLink } from "@/components/locale-link";
 import { ImageOff, Heart } from "lucide-react";
 import { formatPrice } from "@/lib/api";
 import { upgradeImageUrl } from "@/lib/image-url";
-import { productId } from "@/lib/product-path";
+import { isComparable, productId } from "@/lib/product-path";
 import type { GroupedProduct } from "@/lib/types";
 
 /** Prefer CDNs that allow hotlinking; Neptun blocks localhost Referer. */
@@ -43,6 +43,8 @@ export function ProductCard({ product }: { product: GroupedProduct }) {
   const samePrices = offers.length > 1 && savings === 0;
   const detailId = productId(product.offers);
   const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
+
+  if (!isComparable(product.offers)) return null;
 
   return (
     <div

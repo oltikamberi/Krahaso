@@ -301,7 +301,7 @@ const SQ: Dictionary = {
     title: "Rezultatet e kërkimit",
     emptyQuery: "Shkruaj diçka për të kërkuar",
     emptyTitle: "Nuk u gjet asnjë produkt",
-    emptyBody: "Provo me fjalë kyçe të tjera.",
+    emptyBody: "Tregojmë vetëm produkte që shiten në të paktën dy dyqane, që t'i krahasosh. Provo me fjalë të tjera.",
   },
   category: {
     emptyTitle: "Nuk u gjet asnjë produkt",
@@ -502,7 +502,7 @@ const EN: Dictionary = {
     title: "Search results",
     emptyQuery: "Type something to search",
     emptyTitle: "No products found",
-    emptyBody: "Try different keywords.",
+    emptyBody: "We only show products sold by at least two stores, so you can compare them. Try different words.",
   },
   category: {
     emptyTitle: "No products found",

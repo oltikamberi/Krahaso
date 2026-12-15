@@ -150,6 +150,10 @@ final class ProductSearch {
                 List.of(),
                 "kufje", "kufjet", "kufjen", "kufja", "slusalke", "slusalice", "slushalke",
                 "slushalica", "headphones", "headphone", "headset", "earbuds", "earphones");
+        concept("oneblade", List.of("oneblade", "one blade"), List.of(),
+                "oneblade", "one blade", "onblade", "wanblade", "uanblade");
+        concept("oneplus", List.of("oneplus", "one plus"), List.of(),
+                "oneplus", "one plus", "wanplus", "uanplus");
         concept("airpods", List.of("airpods"), List.of(),
                 "airpods", "ajrpods", "ajrpodsa", "erpods", "erpodsa", "airpod", "ajrpodse");
         concept("mouse", List.of("maus", "mouse", "mi kompjuteri", "mi gaming", "mi wireless"), List.of(),

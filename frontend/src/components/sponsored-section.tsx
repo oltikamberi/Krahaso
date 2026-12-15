@@ -5,7 +5,7 @@ import { LocaleLink } from "@/components/locale-link";
 import { ImageOff } from "lucide-react";
 import { formatPrice } from "@/lib/api";
 import { upgradeImageUrl } from "@/lib/image-url";
-import { productId } from "@/lib/product-path";
+import { isComparable, productId } from "@/lib/product-path";
 import type { GroupedProduct } from "@/lib/types";
 
 const IMAGE_PRIORITY: Record<string, number> = {
@@ -32,6 +32,8 @@ function SponsoredCard({ product }: { product: GroupedProduct }) {
   const [imageFailed, setImageFailed] = useState(false);
   const detailId = productId(product.offers);
   const imageUrl = upgradeImageUrl(pickImageUrl(product), "card");
+
+  if (!isComparable(product.offers)) return null;
 
   return (
     <LocaleLink
